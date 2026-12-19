@@ -25,6 +25,12 @@ import {
   GovProjectSelectorBar,
   GovRiskBadge,
 } from '../../components/government/GovernmentPrimitives';
+import {
+  AssessmentMetadata,
+  ConfidenceIndicator,
+  DataAvailabilityNotice,
+} from '../../components/intelligence/IntelligenceProvenance';
+import { RiskDimensionChart } from '../../components/intelligence/DataVisualizations';
 import { useAuthorizedProjects } from '../../components/government/govHelpers';
 import {
   fetchProjectRiskFusion,
@@ -277,6 +283,34 @@ export function GovRiskFusionPage() {
                   </div>
                 </div>
               </div>
+
+              <AssessmentMetadata
+                sourceEngine="Risk Fusion Engine"
+                assessmentId={assessment.assessment_uid}
+                version={`${assessment.scoring_config_version} · v${assessment.version_number}`}
+                evaluatedAt={assessment.assessed_at}
+                projectCode={assessment.project_code}
+                originKind="AUTOMATED_SIGNAL"
+              />
+
+              <ConfidenceIndicator
+                label="Risk Fusion Assessment Confidence"
+                score={assessment.confidence_score}
+                level={assessment.confidence_level}
+                coveragePct={assessment.data_coverage_pct}
+              />
+
+              {assessment.partial_coverage_disclosed && (
+                <DataAvailabilityNotice
+                  statusLabel="Partial Dimension Coverage Disclosed"
+                  tone="warning"
+                  message={`Unavailable dimension(s): ${(assessment.unavailable_dimensions || [])
+                    .map(formatEnumLabel)
+                    .join(', ')}. Effective weights are transparently redistributed by rf-v1.0 without fabricating missing engine results.`}
+                />
+              )}
+
+              <RiskDimensionChart dimensions={assessment.dimension_scores} />
 
               {/* 6 Dimensions Table (Backend weights & raw scores untouched) */}
               <TableContainer>

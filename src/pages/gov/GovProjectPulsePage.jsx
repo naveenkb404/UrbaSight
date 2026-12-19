@@ -25,6 +25,11 @@ import {
   GovProjectSelectorBar,
   GovRiskBadge,
 } from '../../components/government/GovernmentPrimitives';
+import {
+  AssessmentMetadata,
+  EvidenceReferenceList,
+} from '../../components/intelligence/IntelligenceProvenance';
+import { ProgressVarianceBar } from '../../components/intelligence/DataVisualizations';
 import { useAuthorizedProjects } from '../../components/government/govHelpers';
 import { fetchProjectPulseById, fetchProjectPulseSummary } from '../../api/analyticsClient';
 import { formatDateReadable } from '../../utils/formatters';
@@ -228,7 +233,27 @@ export function GovProjectPulsePage() {
                 </div>
               </div>
 
+              <ProgressVarianceBar
+                reportedProgress={detail.reported_progress}
+                expectedProgress={detail.expected_progress}
+                progressGap={detail.progress_gap}
+              />
+
               <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.55 }}>{detail.explanation}</p>
+
+              <AssessmentMetadata
+                sourceEngine="ProjectPulse AI"
+                assessmentId={`PULSE-${detail.project_id}`}
+                version="deterministic-v1"
+                evaluatedAt={detail.evaluated_at}
+                projectCode={detail.project_code}
+                originKind="AUTOMATED_SIGNAL"
+              />
+
+              <EvidenceReferenceList
+                title="ProjectPulse Data References"
+                references={detail.data_references}
+              />
 
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <Link to={`/gov/evidence?projectId=${detail.project_id}`}>

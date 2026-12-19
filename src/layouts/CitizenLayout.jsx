@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -6,11 +6,13 @@ import {
   Home,
   LogOut,
   MapIcon,
+  Menu,
   Search,
   ShieldCheck,
   Sliders,
 } from '../components/Icons';
-import { Badge, Button } from '../components/ui';
+import { Badge, Button, Drawer } from '../components/ui';
+import { NotificationBellDrawer } from '../components/shared/NotificationBellDrawer';
 import { useAuth } from '../context/useAuth';
 
 const CITIZEN_NAV_ITEMS = [
@@ -23,25 +25,64 @@ const CITIZEN_NAV_ITEMS = [
 export function CitizenLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const handleLogout = () => {
+    setMobileNavOpen(false);
     navigate('/', { replace: true });
     void logout();
   };
 
+  const renderNavLinks = (onItemClick) => (
+    <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }} aria-label="Citizen workspace menu">
+      {CITIZEN_NAV_ITEMS.map((item) => {
+        const Icon = item.icon;
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={onItemClick}
+            className={({ isActive }) =>
+              `us-pub-nav__link ${isActive ? 'us-pub-nav__link--active' : ''}`
+            }
+            style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+          >
+            <Icon size={16} />
+            <span>{item.label}</span>
+          </NavLink>
+        );
+      })}
+    </nav>
+  );
+
   return (
     <div className="us-theme-light">
-      <header className="us-pub-header">
+      <a href="#main-content" className="us-skip-link">
+        Skip to main content
+      </a>
+      <header className="us-pub-header us-admin-header">
         <div className="us-pub-header__inner" style={{ maxWidth: '100%' }}>
-          <Link to="/" className="us-brand" aria-label="UrbaSight Home">
-            <span className="us-brand__mark" aria-hidden="true">
-              <ShieldCheck size={19} />
-            </span>
-            <span>UrbaSight</span>
-            <span className="us-brand__tag">Citizen Workspace</span>
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <button
+              type="button"
+              className="us-mobile-menu-btn"
+              aria-label="Open citizen menu"
+              onClick={() => setMobileNavOpen(true)}
+            >
+              <Menu size={20} />
+            </button>
+            <Link to="/" className="us-brand" aria-label="UrbaSight Home">
+              <span className="us-brand__mark" aria-hidden="true">
+                <ShieldCheck size={19} />
+              </span>
+              <span>UrbaSight</span>
+              <span className="us-brand__tag">Citizen Workspace</span>
+            </Link>
+          </div>
 
-          <div className="us-pub-actions">
+          <div className="us-pub-actions us-pub-actions--desktop">
+            <NotificationBellDrawer portal="citizen" />
             <Button
               variant="ghost"
               size="sm"
@@ -80,7 +121,7 @@ export function CitizenLayout() {
       </header>
 
       <div className="us-citizen-shell">
-        <aside className="us-citizen-sidebar" aria-label="Citizen workspace navigation">
+        <aside className="us-citizen-sidebar us-admin-sidebar" aria-label="Citizen workspace navigation">
           <div
             style={{
               padding: '14px',
@@ -113,25 +154,7 @@ export function CitizenLayout() {
             </div>
           </div>
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {CITIZEN_NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `us-pub-nav__link ${isActive ? 'us-pub-nav__link--active' : ''}`
-                  }
-                  style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-                >
-                  <Icon size={16} />
-                  <span>{item.label}</span>
-                </NavLink>
-              );
-            })}
-          </nav>
+          {renderNavLinks(undefined)}
 
           <div
             style={{
@@ -149,10 +172,46 @@ export function CitizenLayout() {
           </div>
         </aside>
 
-        <main className="us-citizen-main">
+        <main id="main-content" className="us-citizen-main" tabIndex={-1} style={{ minWidth: 0 }}>
           <Outlet />
         </main>
       </div>
+
+      <Drawer
+        isOpen={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        title="Citizen Menu"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {renderNavLinks(() => setMobileNavOpen(false))}
+          <hr style={{ border: 'none', borderTop: '1px solid var(--us-border)', margin: '4px 0' }} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => {
+                setMobileNavOpen(false);
+                navigate('/projects');
+              }}
+            >
+              Explore Public Projects
+            </Button>
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => {
+                setMobileNavOpen(false);
+                navigate('/map');
+              }}
+            >
+              Public Map
+            </Button>
+            <Button variant="danger" fullWidth leftIcon={<LogOut size={14} />} onClick={handleLogout}>
+              Sign Out
+            </Button>
+          </div>
+        </div>
+      </Drawer>
     </div>
   );
 }

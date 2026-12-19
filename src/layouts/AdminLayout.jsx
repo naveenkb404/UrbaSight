@@ -14,6 +14,7 @@ import {
   Users,
 } from '../components/Icons';
 import { Badge, Button, Drawer } from '../components/ui';
+import { NotificationBellDrawer } from '../components/shared/NotificationBellDrawer';
 import { useAuth } from '../context/useAuth';
 
 const ADMIN_NAV_ITEMS = [
@@ -79,6 +80,9 @@ export function AdminLayout() {
 
   return (
     <div className="us-theme-light">
+      <a href="#main-content" className="us-skip-link">
+        Skip to main content
+      </a>
       <header className="us-pub-header us-admin-header">
         <div className="us-pub-header__inner" style={{ maxWidth: '100%' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -100,6 +104,7 @@ export function AdminLayout() {
           </div>
 
           <div className="us-pub-actions us-pub-actions--desktop">
+            <NotificationBellDrawer portal="admin" />
             {user?.mfa_enabled && (
               <Badge variant="mint" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                 <Lock size={12} />
@@ -168,7 +173,7 @@ export function AdminLayout() {
           </div>
         </aside>
 
-        <main className="us-citizen-main" style={{ maxWidth: '1240px' }}>
+        <main id="main-content" className="us-citizen-main" tabIndex={-1} style={{ maxWidth: '1240px' }}>
           <Outlet />
         </main>
       </div>

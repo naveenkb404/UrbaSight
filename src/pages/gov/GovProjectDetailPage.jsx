@@ -31,6 +31,16 @@ import {
   GovPageHeader,
   GovRiskBadge,
 } from '../../components/government/GovernmentPrimitives';
+import {
+  ConfidenceIndicator,
+  FindingSourceBadge,
+  HumanReviewStatus,
+} from '../../components/intelligence/IntelligenceProvenance';
+import {
+  FinancialComparisonBar,
+  ProgressVarianceBar,
+} from '../../components/intelligence/DataVisualizations';
+import { isAbortError } from '../../api/httpClient';
 import { fetchAuthorizedProjectById } from '../../api/projectsClient';
 import {
   fetchFairCostById,
@@ -42,7 +52,6 @@ import {
 import { fetchProjectVisionSummary } from '../../api/evidenceClient';
 import {
   fetchExplainAuditDossier,
-  fetchProjectRiskFusion,
   refreshProjectRiskFusion,
 } from '../../api/riskFusionClient';
 import {
@@ -52,7 +61,20 @@ import {
   formatLakhs,
 } from '../../utils/formatters';
 
-function EnginePanelCard({ icon: Icon, title, subtitle, loading, error, badge, summary, metrics = [], linkTo, linkLabel }) {
+function EnginePanelCard({
+  icon: Icon,
+  title,
+  subtitle,
+  loading,
+  error,
+  badge,
+  summary,
+  metrics = [],
+  evaluatedAt = null,
+  originKind = 'AUTOMATED_SIGNAL',
+  linkTo,
+  linkLabel,
+}) {
   return (
     <GovEngineErrorBoundary title={title}>
       <Card style={{ height: '100%' }}>
@@ -69,6 +91,15 @@ function EnginePanelCard({ icon: Icon, title, subtitle, loading, error, badge, s
             </div>
             {!loading && !error && badge}
           </div>
+
+          {!loading && !error && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <FindingSourceBadge kind={originKind} />
+              <span style={{ fontSize: '0.7rem', color: 'var(--us-text-muted)' }}>
+                {evaluatedAt ? `Evaluated ${formatDateTimeReadable(evaluatedAt)}` : 'Not Yet Assessed'}
+              </span>
+            </div>
+          )}
 
           {loading ? (
             <div style={{ fontSize: '0.8rem', color: 'var(--us-text-secondary)' }}>
@@ -150,11 +181,11 @@ export function GovProjectDetailPage() {
   const [refreshingRisk, setRefreshingRisk] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
 
-    fetchAuthorizedProjectById(projectId)
+    fetchAuthorizedProjectById(projectId, null, { signal: controller.signal })
       .then((res) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         setProject(res);
         setProjError('');
         setProjErrorStatus(null);
@@ -163,12 +194,12 @@ export function GovProjectDetailPage() {
         const loadEngine = (key, promise) => {
           promise
             .then((val) => {
-              if (!cancelled) {
+              if (!controller.signal.aborted) {
                 setEngines((prev) => ({ ...prev, [key]: { loading: false, data: val, error: '' } }));
               }
             })
             .catch((err) => {
-              if (!cancelled) {
+              if (!controller.signal.aborted && !isAbortError(err)) {
                 setEngines((prev) => ({
                   ...prev,
                   [key]: { loading: false, data: null, error: err.message || 'Engine unavailable.' },
@@ -183,18 +214,36 @@ export function GovProjectDetailPage() {
         loadEngine('vision', fetchProjectVisionSummary(null, res.id));
         loadEngine('network', fetchProjectNetworkGuard(null, res.id));
         loadEngine('terra', fetchProjectTerraVerify(null, res.id));
-        loadEngine('risk', fetchProjectRiskFusion(null, res.id));
-        loadEngine('audit', fetchExplainAuditDossier(null, res.id));
+
+        // Reuse dossier.assessment to eliminate duplicate Risk Fusion API call on project load
+        fetchExplainAuditDossier(null, res.id)
+          .then((dossier) => {
+            if (controller.signal.aborted) return;
+            setEngines((prev) => ({
+              ...prev,
+              risk: { loading: false, data: dossier.assessment || null, error: '' },
+              audit: { loading: false, data: dossier, error: '' },
+            }));
+          })
+          .catch((err) => {
+            if (controller.signal.aborted || isAbortError(err)) return;
+            const msg = err.message || 'Risk Fusion / ExplainAudit unavailable.';
+            setEngines((prev) => ({
+              ...prev,
+              risk: { loading: false, data: null, error: msg },
+              audit: { loading: false, data: null, error: msg },
+            }));
+          });
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (controller.signal.aborted || isAbortError(err)) return;
         setProjError(err.message || 'Unable to access this project.');
         setProjErrorStatus(err.status || null);
         setProjLoading(false);
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [projectId]);
 
@@ -361,6 +410,48 @@ export function GovProjectDetailPage() {
 
       <GovDisclaimerBanner text="Each intelligence module below loads independently from its authoritative backend service. An anomaly or elevated score is an investigative signal requiring human verification, never proof of wrongdoing." />
 
+      {/* Visual Financial, Progress & Risk Confidence Summary */}
+      <div className="us-grid-2">
+        <FinancialComparisonBar
+          sanctionedAmount={project.sanctioned_amount}
+          expenditureAmount={project.expenditure_amount}
+          remainingBudget={
+            engines.cost.data?.remaining_budget ??
+            Number(project.sanctioned_amount || 0) - Number(project.expenditure_amount || 0)
+          }
+          utilizationPct={engines.cost.data?.expenditure_utilization_pct ?? utilPct}
+          peerMedianSanctioned={
+            engines.cost.data?.category_benchmark?.peer_comparison_status === 'AVAILABLE'
+              ? engines.cost.data.category_benchmark.category_median_sanctioned
+              : null
+          }
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <ProgressVarianceBar
+            reportedProgress={project.reported_progress}
+            expectedProgress={engines.pulse.data?.expected_progress ?? null}
+            progressGap={engines.pulse.data?.progress_gap ?? null}
+          />
+          {engines.risk.data && (
+            <Card>
+              <CardBody style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <ConfidenceIndicator
+                  label={`Risk Fusion (${engines.risk.data.scoring_config_version}) Confidence`}
+                  score={engines.risk.data.confidence_score}
+                  level={engines.risk.data.confidence_level}
+                  coveragePct={engines.risk.data.data_coverage_pct}
+                />
+                <HumanReviewStatus
+                  status={engines.audit.data?.latest_review?.review_status || null}
+                  reviewerName={engines.audit.data?.latest_review?.reviewer_name || null}
+                  reviewedAt={engines.audit.data?.latest_review?.created_at || null}
+                />
+              </CardBody>
+            </Card>
+          )}
+        </div>
+      </div>
+
       {/* 10.3 Eight Intelligence Engines Overview */}
       <div>
         <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '12px' }}>
@@ -373,6 +464,8 @@ export function GovProjectDetailPage() {
             subtitle="Schedule & physical progress monitoring"
             loading={engines.pulse.loading}
             error={engines.pulse.error}
+            evaluatedAt={engines.pulse.data?.evaluated_at}
+            originKind="AUTOMATED_SIGNAL"
             badge={
               engines.pulse.data && (
                 <GovRiskBadge value={engines.pulse.data.timeline_condition} />
@@ -404,6 +497,8 @@ export function GovProjectDetailPage() {
             subtitle="Budget utilization & peer benchmarking"
             loading={engines.cost.loading}
             error={engines.cost.error}
+            evaluatedAt={engines.cost.data?.evaluated_at}
+            originKind="AUTOMATED_SIGNAL"
             badge={
               engines.cost.data && (
                 <GovRiskBadge value={engines.cost.data.risk_classification} />
@@ -441,6 +536,8 @@ export function GovProjectDetailPage() {
             subtitle="PostGIS proximity & regional patterns"
             loading={engines.geo.loading}
             error={engines.geo.error}
+            evaluatedAt={engines.geo.data?.evaluated_at}
+            originKind="AUTOMATED_SIGNAL"
             badge={
               engines.geo.data && (
                 <Badge variant={engines.geo.data.has_coordinates ? 'teal' : 'neutral'}>
@@ -473,6 +570,8 @@ export function GovProjectDetailPage() {
             subtitle="Evidence uploads & human verification"
             loading={engines.vision.loading}
             error={engines.vision.error}
+            evaluatedAt={engines.vision.data?.evaluated_at}
+            originKind={engines.vision.data?.verified_count > 0 ? 'HUMAN_REVIEWED' : 'RECORDED_FACT'}
             badge={
               engines.vision.data && (
                 <Badge variant={engines.vision.data.verified_count > 0 ? 'success' : 'neutral'}>
@@ -511,6 +610,8 @@ export function GovProjectDetailPage() {
             subtitle="Contractor & authority relationship graph"
             loading={engines.network.loading}
             error={engines.network.error}
+            evaluatedAt={engines.network.data?.evaluated_at}
+            originKind="AUTOMATED_SIGNAL"
             badge={
               engines.network.data && (
                 <GovRiskBadge value={engines.network.data.analysis_status} />
@@ -543,6 +644,8 @@ export function GovProjectDetailPage() {
             subtitle="Geographic consistency & terrain provenance"
             loading={engines.terra.loading}
             error={engines.terra.error}
+            evaluatedAt={engines.terra.data?.evaluated_at}
+            originKind="AUTOMATED_SIGNAL"
             badge={
               engines.terra.data && (
                 <GovRiskBadge
@@ -581,6 +684,8 @@ export function GovProjectDetailPage() {
             subtitle="Unified 6-dimension weighted risk snapshot"
             loading={engines.risk.loading}
             error={engines.risk.error}
+            evaluatedAt={engines.risk.data?.assessed_at}
+            originKind="AUTOMATED_SIGNAL"
             badge={
               engines.risk.data && (
                 <GovRiskBadge value={engines.risk.data.risk_classification} />
@@ -616,6 +721,8 @@ export function GovProjectDetailPage() {
             subtitle="Traceable explanations & human audit reviews"
             loading={engines.audit.loading}
             error={engines.audit.error}
+            evaluatedAt={engines.audit.data?.generated_at}
+            originKind={engines.audit.data?.latest_review ? 'HUMAN_REVIEWED' : 'AI_EXPLANATION'}
             badge={
               engines.audit.data?.latest_review ? (
                 <GovRiskBadge value={engines.audit.data.latest_review.review_status} />

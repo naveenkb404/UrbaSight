@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from './useAuth';
-import { getCsrfCookie } from '../api/httpClient';
+import { getCsrfCookie, SESSION_EXPIRED_EVENT } from '../api/httpClient';
 import {
   fetchCurrentUserRequest,
   loginRequest,
@@ -58,6 +58,23 @@ export function AuthProvider({ children }) {
       cancelled = true;
     };
   }, [syncSavedIds]);
+
+  // Gracefully handle mid-session 401 expiry without redirect loops
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setAuthState((prev) => {
+        if (!prev.user) return prev;
+        setAuthNotice('Your session expired or was revoked. Please sign in again.');
+        setPendingMfa(null);
+        setSavedProjectIds(new Set());
+        return { token: null, user: null, isChecking: false };
+      });
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    };
+  }, []);
 
   const establishAuthenticatedSession = useCallback(
     (user, inMemoryToken = null) => {

@@ -20,6 +20,12 @@ import {
   GovProjectSelectorBar,
   GovRiskBadge,
 } from '../../components/government/GovernmentPrimitives';
+import {
+  AssessmentMetadata,
+  ConfidenceIndicator,
+  FindingSourceBadge,
+  HumanReviewStatus,
+} from '../../components/intelligence/IntelligenceProvenance';
 import { useAuthorizedProjects } from '../../components/government/govHelpers';
 import {
   createExplainAuditReview,
@@ -172,6 +178,31 @@ export function GovExplainAuditPage() {
               <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.6 }}>
                 {dossier.explanation.why_flagged_summary}
               </p>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <FindingSourceBadge kind="AI_EXPLANATION" engine={dossier.explanation.explanation_method || 'ExplainAudit'} />
+                <HumanReviewStatus
+                  status={dossier.latest_review?.review_status || null}
+                  reviewerName={dossier.latest_review?.reviewer_name || null}
+                  reviewedAt={dossier.latest_review?.created_at || null}
+                />
+              </div>
+
+              <AssessmentMetadata
+                sourceEngine="ExplainAudit AI"
+                assessmentId={dossier.explanation.assessment_uid}
+                version={`v${dossier.explanation.version_number} · ${dossier.explanation.explanation_method || 'DETERMINISTIC_TEMPLATE_V1'}`}
+                evaluatedAt={dossier.generated_at}
+                projectCode={dossier.explanation.project_code}
+                originKind="AI_EXPLANATION"
+              />
+
+              <ConfidenceIndicator
+                label="Underlying Risk Assessment Confidence"
+                score={dossier.explanation.confidence_score}
+                level={dossier.explanation.confidence_level}
+                coveragePct={dossier.explanation.data_coverage_pct}
+              />
 
               {dossier.explanation.missing_information?.length > 0 && (
                 <div

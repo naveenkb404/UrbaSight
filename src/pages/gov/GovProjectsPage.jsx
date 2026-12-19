@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '../../components/ui';
 import { GovPageHeader, GovRiskBadge } from '../../components/government/GovernmentPrimitives';
+import { isAbortError } from '../../api/httpClient';
 import { fetchProjectsRequest } from '../../api/projectsClient';
 import { formatDateReadable, formatLakhs } from '../../utils/formatters';
 
@@ -55,7 +56,7 @@ export function GovProjectsPage() {
   const [districtInput, setDistrictInput] = useState(district);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     fetchProjectsRequest({
       authenticated: true,
       search: search || undefined,
@@ -66,22 +67,23 @@ export function GovProjectsPage() {
       sortOrder,
       page,
       pageSize: 15,
+      signal: controller.signal,
     })
       .then((res) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         setData(res);
         setError('');
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (controller.signal.aborted || isAbortError(err)) return;
         setError(err.message || 'Unable to load authorized project portfolio.');
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [search, status, category, district, sortBy, sortOrder, page, reloadKey]);
 

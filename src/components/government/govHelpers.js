@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isAbortError } from '../../api/httpClient';
 import { fetchProjectsRequest } from '../../api/projectsClient';
 
 export function getRiskVariant(value) {
@@ -66,10 +67,10 @@ export function useAuthorizedProjects(initialProjectId = '') {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    let cancelled = false;
-    fetchProjectsRequest({ authenticated: true, page: 1, pageSize: 100 })
+    const controller = new AbortController();
+    fetchProjectsRequest({ authenticated: true, page: 1, pageSize: 100, signal: controller.signal })
       .then((res) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         const items = res.items || [];
         setProjects(items);
         setError('');
@@ -84,15 +85,15 @@ export function useAuthorizedProjects(initialProjectId = '') {
         });
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (controller.signal.aborted || isAbortError(err)) return;
         setError(err.message || 'Unable to load authorized projects.');
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [initialProjectId]);
 

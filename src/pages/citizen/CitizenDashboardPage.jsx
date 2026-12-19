@@ -91,9 +91,9 @@ export function CitizenDashboardPage() {
           flexWrap: 'wrap',
         }}
       >
-        <div>
+        <div style={{ minWidth: 0, maxWidth: '100%' }}>
           <div className="us-section__eyebrow">Citizen Workspace</div>
-          <h1 className="us-section__title" style={{ fontSize: '1.8rem' }}>
+          <h1 className="us-section__title" style={{ fontSize: 'clamp(1.3rem, 4.5vw, 1.8rem)' }}>
             Welcome, {user?.full_name || 'Citizen'}
           </h1>
           <p className="us-section__subtitle" style={{ marginTop: '6px' }}>
@@ -274,7 +274,7 @@ export function CitizenDashboardPage() {
                       gap: '12px',
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
                         {item.project.project_name}
                       </div>
@@ -326,8 +326,8 @@ export function CitizenDashboardPage() {
                       gap: '4px',
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center' }}>
-                      <strong style={{ fontSize: '0.9rem' }}>{alert.project_name}</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: '0.9rem', minWidth: 0 }}>{alert.project_name}</strong>
                       <StatusIndicator
                         label={alert.project_status}
                         tone={getStatusTone(alert.project_status)}
@@ -336,7 +336,7 @@ export function CitizenDashboardPage() {
                     <span style={{ fontSize: '0.8rem', color: 'var(--us-text-secondary)' }}>
                       {alert.summary}
                     </span>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--us-text-secondary)', marginTop: '2px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap', fontSize: '0.74rem', color: 'var(--us-text-secondary)', marginTop: '2px' }}>
                       <Badge variant="neutral">
                         {alert.source === 'SAVED_PROJECT' ? 'Saved Watchlist' : 'Preferred Locality'}
                       </Badge>

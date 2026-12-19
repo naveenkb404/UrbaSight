@@ -25,6 +25,11 @@ import {
   GovProjectSelectorBar,
   GovRiskBadge,
 } from '../../components/government/GovernmentPrimitives';
+import {
+  AssessmentMetadata,
+  EvidenceReferenceList,
+} from '../../components/intelligence/IntelligenceProvenance';
+import { FinancialComparisonBar } from '../../components/intelligence/DataVisualizations';
 import { useAuthorizedProjects } from '../../components/government/govHelpers';
 import { fetchFairCostById, fetchFairCostSummary } from '../../api/analyticsClient';
 import { formatLakhs } from '../../utils/formatters';
@@ -233,7 +238,33 @@ export function GovFairCostPage() {
                 </div>
               </div>
 
+              <FinancialComparisonBar
+                sanctionedAmount={detail.sanctioned_amount}
+                expenditureAmount={detail.expenditure_amount}
+                remainingBudget={detail.remaining_budget}
+                utilizationPct={detail.expenditure_utilization_pct}
+                peerMedianSanctioned={
+                  detail.category_benchmark?.peer_comparison_status === 'AVAILABLE'
+                    ? detail.category_benchmark.category_median_sanctioned
+                    : null
+                }
+              />
+
               <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.55 }}>{detail.explanation}</p>
+
+              <AssessmentMetadata
+                sourceEngine="FairCost AI"
+                assessmentId={`COST-${detail.project_id}`}
+                version="deterministic-v1"
+                evaluatedAt={detail.evaluated_at}
+                projectCode={detail.project_code}
+                originKind="AUTOMATED_SIGNAL"
+              />
+
+              <EvidenceReferenceList
+                title="FairCost Supporting Data References"
+                references={detail.supporting_data_references}
+              />
 
               {/* Peer Benchmark Comparison — clearly labeled vs recorded figures */}
               <div

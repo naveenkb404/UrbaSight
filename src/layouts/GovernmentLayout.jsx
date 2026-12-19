@@ -20,6 +20,7 @@ import {
   User,
 } from '../components/Icons';
 import { Badge, Button, Drawer } from '../components/ui';
+import { NotificationBellDrawer } from '../components/shared/NotificationBellDrawer';
 import { useAuth } from '../context/useAuth';
 
 const NAV_GROUPS = [
@@ -162,6 +163,9 @@ export function GovernmentLayout() {
 
   return (
     <div className="us-theme-light">
+      <a href="#main-content" className="us-skip-link">
+        Skip to main content
+      </a>
       <header className="us-pub-header us-admin-header">
         <div className="us-pub-header__inner" style={{ maxWidth: '100%' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -183,6 +187,7 @@ export function GovernmentLayout() {
           </div>
 
           <div className="us-pub-actions us-pub-actions--desktop">
+            <NotificationBellDrawer portal="gov" />
             <Badge variant="teal" style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {jurisdictionLabel}
             </Badge>
@@ -255,7 +260,7 @@ export function GovernmentLayout() {
           </div>
         </aside>
 
-        <main className="us-citizen-main" style={{ maxWidth: '1280px', minWidth: 0 }}>
+        <main id="main-content" className="us-citizen-main" tabIndex={-1} style={{ maxWidth: '1280px', minWidth: 0 }}>
           <nav
             aria-label="Breadcrumb"
             style={{

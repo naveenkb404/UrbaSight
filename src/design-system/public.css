@@ -583,7 +583,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .us-citizen-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .us-citizen-sidebar {
     border-right: none;
@@ -598,6 +598,7 @@
   }
   .us-citizen-main {
     padding: 24px 20px;
+    min-width: 0;
   }
 }
 
@@ -617,15 +618,77 @@
     padding: 32px 0 64px;
   }
   .us-floating-search {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .us-grid-3,
   .us-grid-2,
   .us-filter-bar,
   .us-stat-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .us-mint-banner {
     padding: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .us-pub-header__inner {
+    padding: 0 12px;
+  }
+  .us-citizen-shell {
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+  .us-citizen-main {
+    padding: 18px 12px;
+    min-width: 0;
+    max-width: 100vw;
+    overflow-wrap: anywhere;
+  }
+  .us-section__title {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* --- Accessibility: Skip Link, Focus Visibility, Reduced Motion --- */
+.us-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--us-color-deep-teal);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--us-shadow-md);
+}
+
+.us-skip-link:focus {
+  left: 12px;
+  outline: 3px solid var(--us-color-mint-accent);
+  outline-offset: 2px;
+}
+
+.us-theme-light :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--us-color-civic-teal);
+  outline-offset: 2px;
+}
+
+.us-theme-light {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .us-theme-light *,
+  .us-theme-light *::before,
+  .us-theme-light *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

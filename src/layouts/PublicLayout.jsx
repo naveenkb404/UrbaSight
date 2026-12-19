@@ -35,6 +35,9 @@ export function PublicLayout() {
 
   return (
     <div className="us-theme-light">
+      <a href="#main-content" className="us-skip-link">
+        Skip to main content
+      </a>
       <header className="us-pub-header">
         <div className="us-pub-header__inner">
           <Link to="/" className="us-brand" aria-label="UrbaSight Home">
@@ -158,7 +161,7 @@ export function PublicLayout() {
         </div>
       )}
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
 

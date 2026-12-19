@@ -29,6 +29,7 @@ export function fetchProjectsRequest({
   sortOrder = 'desc',
   page = 1,
   pageSize = 50,
+  signal,
 } = {}) {
   const isAuthenticated = Boolean(token || authenticated);
   const query = buildQueryString({
@@ -46,7 +47,7 @@ export function fetchProjectsRequest({
   });
 
   const endpoint = isAuthenticated ? `/api/v1/projects${query}` : `/api/v1/projects/public${query}`;
-  return projectsApiRequest(endpoint, { method: 'GET', token });
+  return projectsApiRequest(endpoint, { method: 'GET', token, signal });
 }
 
 export function fetchPublicProjectsRequest({
@@ -86,10 +87,11 @@ export function fetchPublicProjectById(projectId) {
   });
 }
 
-export function fetchAuthorizedProjectById(projectId, token = null) {
+export function fetchAuthorizedProjectById(projectId, token = null, { signal } = {}) {
   return projectsApiRequest(`/api/v1/projects/${encodeURIComponent(projectId)}`, {
     method: 'GET',
     token,
+    signal,
   });
 }
 

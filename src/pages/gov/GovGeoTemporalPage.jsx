@@ -26,6 +26,8 @@ import {
   GovProjectSelectorBar,
   GovRiskBadge,
 } from '../../components/government/GovernmentPrimitives';
+import { AssessmentMetadata } from '../../components/intelligence/IntelligenceProvenance';
+import { TemporalActivityChart } from '../../components/intelligence/DataVisualizations';
 import { useAuthorizedProjects } from '../../components/government/govHelpers';
 import {
   fetchGeoTemporalClusters,
@@ -421,6 +423,19 @@ export function GovGeoTemporalPage() {
                 </TableContainer>
               </CardBody>
             </Card>
+          )}
+
+          {trends?.buckets?.length > 0 && (
+            <>
+              <TemporalActivityChart buckets={trends.buckets} granularity={granularity} />
+              <AssessmentMetadata
+                sourceEngine="GeoTemporal AI (PostGIS WGS84)"
+                assessmentId={`GEO-${granularity.toUpperCase()}`}
+                version="postgis-4326-v1"
+                evaluatedAt={trends.evaluated_at || summary?.evaluated_at}
+                originKind="AUTOMATED_SIGNAL"
+              />
+            </>
           )}
 
           {trends?.buckets?.length > 0 && (
