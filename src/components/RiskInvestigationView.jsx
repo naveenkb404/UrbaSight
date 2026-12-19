@@ -1,25 +1,53 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   AlertTriangle, 
   ShieldAlert, 
   CheckCircle2, 
-  AlertCircle, 
   Info, 
   FileText, 
   ArrowRight,
-  TrendingDown,
-  Layers,
-  MapPin,
-  Users,
-  Compass,
   Check
 } from './Icons';
 import { PROJECTS_DATA } from '../data/mockData';
+import { NetworkGuardPanel } from './NetworkGuardPanel';
+import { fetchExplainAuditDossier } from '../api/riskFusionClient';
 
-export const RiskInvestigationView = ({ selectedProject, setSelectedProject, setActiveView }) => {
+export const RiskInvestigationView = ({
+  projects = PROJECTS_DATA,
+  selectedProject,
+  setSelectedProject,
+  setActiveView,
+  authToken = null,
+  authUser = null,
+}) => {
   const [activeVerificationState, setActiveVerificationState] = useState(
     selectedProject.verificationStatus || 'Needs Verification'
   );
+  const canFetchFusion = Boolean(
+    authToken &&
+    selectedProject?.dbId &&
+    (authUser?.role === 'admin' || authUser?.role === 'official')
+  );
+  const [liveAudit, setLiveAudit] = useState({ projectId: null, dossier: null });
+
+  useEffect(() => {
+    if (!canFetchFusion) return;
+    const pid = selectedProject.dbId;
+    let cancelled = false;
+    fetchExplainAuditDossier(authToken, pid)
+      .then((dossier) => {
+        if (!cancelled) setLiveAudit({ projectId: pid, dossier });
+      })
+      .catch(() => {
+        if (!cancelled) setLiveAudit({ projectId: pid, dossier: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authToken, canFetchFusion, selectedProject?.dbId]);
+
+  const activeDossier =
+    canFetchFusion && liveAudit.projectId === selectedProject?.dbId ? liveAudit.dossier : null;
 
   const verificationStatuses = [
     'Attention Required',
@@ -64,7 +92,7 @@ export const RiskInvestigationView = ({ selectedProject, setSelectedProject, set
         <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>
           Investigate Dossier:
         </span>
-        {PROJECTS_DATA.map((proj) => (
+        {projects.map((proj) => (
           <button
             key={proj.shortId}
             className={`switcher-pill-btn ${selectedProject.shortId === proj.shortId ? 'active' : ''}`}
@@ -261,6 +289,76 @@ export const RiskInvestigationView = ({ selectedProject, setSelectedProject, set
         </div>
 
       </div>
+
+      {/* Phase 9 — Unified Cross-Engine Correlations, Deduplication & Human Review Workspace */}
+      {activeDossier && (
+        <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="glass-panel-header" style={{ flexWrap: 'wrap', gap: '8px' }}>
+            <div className="panel-title">
+              <ShieldAlert size={18} color="#fb7185" />
+              <span>Unified Risk Fusion Investigation Summary ({activeDossier.assessment.project_code})</span>
+            </div>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', fontFamily: 'var(--font-mono)', fontSize: '0.74rem' }}>
+              <span style={{ color: '#00f2fe' }}>
+                {activeDossier.assessment.risk_classification}
+                {activeDossier.assessment.overall_risk_score !== null ? ` (${activeDossier.assessment.overall_risk_score}/100)` : ''}
+              </span>
+              <span style={{ color: '#fbbf24' }}>
+                Confidence: {activeDossier.assessment.confidence_level} ({activeDossier.assessment.confidence_score}%)
+              </span>
+              <span style={{ color: '#34d399' }}>
+                Review: {activeDossier.latest_review?.review_status || 'PENDING_REVIEW'}
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '0.78rem' }}>
+            <div>
+              <strong style={{ color: '#ffffff' }}>
+                Cross-Engine Correlations ({activeDossier.assessment.correlated_groups.length})
+              </strong>
+              {activeDossier.assessment.correlated_groups.length === 0 ? (
+                <p style={{ color: 'var(--text-secondary)', marginTop: '4px' }}>
+                  No cross-engine correlations detected for this project.
+                </p>
+              ) : (
+                <ul style={{ margin: '6px 0 0', paddingLeft: '18px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  {activeDossier.assessment.correlated_groups.map((c) => (
+                    <li key={c.correlation_code}>
+                      <strong style={{ color: '#fbbf24' }}>{c.title}</strong> ({c.source_engines.join(' + ')}): {c.interpretation}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {activeDossier.assessment.duplicate_signals_excluded.length > 0 && (
+                <div style={{ color: 'var(--text-tertiary)', fontSize: '0.73rem', marginTop: '6px' }}>
+                  Duplicate signals excluded from double-counting: {activeDossier.assessment.duplicate_signals_excluded.length}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <strong style={{ color: '#ffffff' }}>
+                Top Recommended Investigation Actions ({activeDossier.recommendations.length})
+              </strong>
+              <ul style={{ margin: '6px 0 0', paddingLeft: '18px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                {activeDossier.recommendations.slice(0, 3).map((r) => (
+                  <li key={r.recommendation_id}>
+                    <strong style={{ color: '#00f2fe' }}>[{r.priority}]</strong> {r.action}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Phase 8 — NetworkGuard AI Entity & Relationship Intelligence */}
+      <NetworkGuardPanel
+        authToken={authToken}
+        authUser={authUser}
+        selectedProject={selectedProject}
+      />
     </div>
   );
 };

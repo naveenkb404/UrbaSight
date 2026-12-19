@@ -1,3 +1,15 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+backend/.venv/
+backend/storage/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
 # Logs
 logs
 *.log

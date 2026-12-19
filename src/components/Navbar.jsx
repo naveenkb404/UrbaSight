@@ -12,14 +12,17 @@ import {
   UserCheck, 
   Building2,
   Users,
-  Navigation,
-  RefreshCw
+  Lock
 } from './Icons';
 
 export const Navbar = ({ 
   activeView, 
   setActiveView, 
   userState, 
+  authUser,
+  isCheckingAuth,
+  onOpenAuth,
+  onLogout,
   onOpenOnboarding,
   onChangeLocation
 }) => {
@@ -119,11 +122,11 @@ export const Navbar = ({
           <span>{userState.location?.city || 'Coimbatore'}, {userState.location?.state?.substring(0, 2) || 'TN'}</span>
         </button>
 
-        {/* User Role Badge & Access Switcher */}
+        {/* User Role Badge & Auth Controls */}
         <div 
           className="user-badge-card" 
-          onClick={onOpenOnboarding}
-          title="Click to Switch Access Role / Edit Details"
+          onClick={authUser ? onOpenOnboarding : onOpenAuth}
+          title={authUser ? "Authenticated Role & Location Settings" : "Sign In to UrbaSight"}
           style={{ cursor: 'pointer' }}
         >
           <div className={`user-avatar ${userState.audience}`}>
@@ -131,9 +134,37 @@ export const Navbar = ({
           </div>
           <div className="user-info">
             <div className="user-role">{getRoleLabel()}</div>
-            <div className="user-department">{userState.fullName?.split(' ')[0] || 'User'} • Switch Access ▾</div>
+            <div className="user-department">
+              {isCheckingAuth
+                ? 'Verifying session...'
+                : authUser
+                ? `${authUser.full_name?.split(' ')[0] || 'User'} • Verified`
+                : 'Guest • Sign In'}
+            </div>
           </div>
         </div>
+
+        {authUser ? (
+          <button
+            type="button"
+            className="navbar-location-pill"
+            onClick={onLogout}
+            title="Sign Out"
+          >
+            <Lock size={13} color="#fb7185" />
+            <span>Sign Out</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="navbar-location-pill"
+            onClick={onOpenAuth}
+            title="Sign In or Register"
+          >
+            <Lock size={13} color="var(--accent-cyan)" />
+            <span>Sign In</span>
+          </button>
+        )}
       </div>
     </header>
   );

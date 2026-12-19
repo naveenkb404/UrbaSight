@@ -2,32 +2,27 @@ import React, { useState } from 'react';
 import { 
   MapPin, 
   Navigation, 
-  Layers, 
   Calendar, 
-  Building2, 
   CheckCircle2, 
-  Clock, 
   Search, 
   Info, 
-  ArrowRight,
-  ExternalLink,
-  ChevronRight,
-  Compass,
+  ChevronRight, 
   X
 } from './Icons';
-import { PROJECTS_DATA } from '../data/mockData';
-
 export const PublicPortalView = ({ 
+  projects = [],
+  projectsLoading = false,
+  projectsError = '',
+  onRefreshProjects,
   userState, 
-  onChangeLocation, 
-  onSelectAudienceSwitch 
+  onChangeLocation
 }) => {
   const [activeGeoTier, setActiveGeoTier] = useState('near'); // 'near' | 'city' | 'district' | 'state'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPublicProject, setSelectedPublicProject] = useState(null);
 
   // Filter projects by geographic tier and search query
-  const filteredProjects = PROJECTS_DATA.filter((proj) => {
+  const filteredProjects = projects.filter((proj) => {
     // Geographic matching
     let matchesTier = true;
     if (activeGeoTier === 'near') {
@@ -139,6 +134,29 @@ export const PublicPortalView = ({
       </div>
 
       {/* Simplified Public Project Cards Grid (Section 7) */}
+      {projectsLoading && (
+        <div className="summary-area-card" style={{ padding: '20px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+          Loading live public infrastructure projects...
+        </div>
+      )}
+
+      {projectsError && !projectsLoading && (
+        <div className="summary-area-card" style={{ padding: '18px', borderColor: 'rgba(244, 63, 94, 0.35)', color: '#fb7185', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+          <span>{projectsError}</span>
+          {onRefreshProjects && (
+            <button type="button" className="secondary-ghost-btn" onClick={onRefreshProjects}>
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
+      {!projectsLoading && !projectsError && filteredProjects.length === 0 && (
+        <div className="summary-area-card" style={{ padding: '24px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
+          No public projects match your selected area or search criteria yet.
+        </div>
+      )}
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '20px' }}>
         {filteredProjects.map((proj) => (
           <div 

@@ -10,12 +10,7 @@ import {
   ArrowRight, 
   ArrowLeft, 
   X, 
-  AlertCircle, 
-  Lock, 
-  Sparkles,
-  Layers,
-  Compass,
-  FileText
+  Sparkles
 } from './Icons';
 import { INDIAN_LOCATIONS_DATABASE } from '../data/mockData';
 
@@ -27,8 +22,6 @@ export const OnboardingModal = ({
   initialStep = 1,
   onComplete 
 }) => {
-  if (!isOpen) return null;
-
   const [step, setStep] = useState(initialStep);
   const [selectedAudience, setSelectedAudience] = useState(userState.audience || 'official');
   
@@ -53,6 +46,8 @@ export const OnboardingModal = ({
   const [showLocationPermissionModal, setShowLocationPermissionModal] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [locationSuccessMsg, setLocationSuccessMsg] = useState('');
+
+  if (!isOpen) return null;
 
   // Geographic helpers based on selected state
   const currentStateData = INDIAN_LOCATIONS_DATABASE.find(s => s.state === formData.state) || INDIAN_LOCATIONS_DATABASE[0];

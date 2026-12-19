@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local isolated evidence storage (never commit uploaded evidence)
+storage/

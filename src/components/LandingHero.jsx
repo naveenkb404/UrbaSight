@@ -1,23 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { 
   ArrowRight, 
-  Layers, 
   MapPin, 
-  IndianRupee, 
-  TrendingUp, 
   AlertCircle, 
-  ShieldCheck, 
   Sparkles, 
   ChevronRight, 
-  Radar,
   Building2,
   UserCheck,
-  Users,
-  Navigation
+  Users
 } from './Icons';
 import { PROJECTS_DATA, SYSTEM_METRICS } from '../data/mockData';
 
 export const LandingHero = ({ 
+  projects = PROJECTS_DATA,
   selectedProject, 
   setSelectedProject, 
   setActiveView,
@@ -30,7 +25,6 @@ export const LandingHero = ({
   useEffect(() => {
     // Smooth number count-up animation when project changes
     const targetProgress = selectedProject.progress;
-    setAnimatedProgress(0);
 
     const duration = 650;
     const steps = 25;
@@ -273,7 +267,7 @@ export const LandingHero = ({
 
           {/* Quick Project Switcher Carousel */}
           <div className="project-switcher-bar">
-            {PROJECTS_DATA.map((proj) => (
+            {projects.map((proj) => (
               <button
                 key={proj.shortId}
                 className={`switcher-pill-btn ${selectedProject.shortId === proj.shortId ? 'active' : ''}`}
