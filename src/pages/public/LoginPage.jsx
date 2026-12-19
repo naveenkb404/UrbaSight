@@ -25,7 +25,15 @@ export function LoginPage() {
     setSubmitting(true);
 
     try {
-      const user = await login(email.trim(), password);
+      const { mfaStatus, user } = await login(email.trim(), password);
+      if (mfaStatus === 'ENROLLMENT_REQUIRED') {
+        navigate('/official/mfa/setup', { replace: true });
+        return;
+      }
+      if (mfaStatus === 'CHALLENGE_REQUIRED') {
+        navigate('/official/mfa/verify', { replace: true });
+        return;
+      }
       if (returnTarget && returnTarget !== '/login' && returnTarget !== '/register') {
         navigate(returnTarget, { replace: true });
         return;
@@ -34,6 +42,8 @@ export function LoginPage() {
         navigate('/admin', { replace: true });
       } else if (user.role === 'official') {
         navigate('/gov/dashboard', { replace: true });
+      } else if (user.officer_status) {
+        navigate('/official/status', { replace: true });
       } else {
         navigate('/citizen', { replace: true });
       }
@@ -149,15 +159,30 @@ export function LoginPage() {
         <div
           style={{
             marginTop: '14px',
-            fontSize: '0.76rem',
+            fontSize: '0.78rem',
             color: 'var(--us-text-secondary)',
             textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
           }}
         >
-          Browsing public projects does not require an account.{' '}
-          <Link to="/projects" style={{ color: 'var(--us-text-primary)', fontWeight: 600 }}>
-            Explore publicly
-          </Link>
+          <div>
+            Government Officer?{' '}
+            <Link to="/official/login" style={{ color: 'var(--us-color-deep-teal)', fontWeight: 600 }}>
+              Officer Sign In
+            </Link>{' '}
+            ·{' '}
+            <Link to="/official/apply" style={{ color: 'var(--us-color-deep-teal)', fontWeight: 600 }}>
+              Apply for Verification
+            </Link>
+          </div>
+          <div>
+            Browsing public projects does not require an account.{' '}
+            <Link to="/projects" style={{ color: 'var(--us-text-primary)', fontWeight: 600 }}>
+              Explore publicly
+            </Link>
+          </div>
         </div>
       </div>
     </div>

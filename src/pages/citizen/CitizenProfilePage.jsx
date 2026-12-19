@@ -36,7 +36,7 @@ export function CitizenProfilePage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
+    if (!user) return;
     let cancelled = false;
     fetchCitizenPreferences(token)
       .then((pref) => {
@@ -61,7 +61,7 @@ export function CitizenProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [token, reloadKey]);
+  }, [token, user, reloadKey]);
 
   const toggleCategory = (category) => {
     setSaveMessage('');
@@ -72,7 +72,7 @@ export function CitizenProfilePage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!token) return;
+    if (!user) return;
     setSaving(true);
     setError('');
     setSaveMessage('');
@@ -95,7 +95,7 @@ export function CitizenProfilePage() {
   };
 
   const handleClearPreferences = async () => {
-    if (!token) return;
+    if (!user) return;
     setStateVal('');
     setDistrictVal('');
     setCityVal('');

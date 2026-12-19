@@ -1,38 +1,11 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+import { API_BASE_URL, apiFetchJson } from './httpClient';
 
-async function evidenceJsonRequest(path, token, { method = 'GET', body = null } = {}) {
-  const headers = {};
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-  if (body !== null && !(body instanceof FormData)) {
-    headers['Content-Type'] = 'application/json';
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+function evidenceJsonRequest(path, token = null, { method = 'GET', body = undefined } = {}) {
+  return apiFetchJson(path, {
     method,
-    headers,
-    body: body instanceof FormData ? body : body !== null ? JSON.stringify(body) : undefined,
+    token,
+    body: body === null ? undefined : body,
   });
-
-  let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    const message =
-      (data && (typeof data.detail === 'string' ? data.detail : data.detail?.[0]?.msg)) ||
-      `Request failed (${response.status})`;
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
 }
 
 export function uploadProjectEvidence(token, projectId, { file, evidenceType, title, notes }) {

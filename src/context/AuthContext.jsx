@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from './useAuth';
+import { getCsrfCookie } from '../api/httpClient';
 import {
   fetchCurrentUserRequest,
-  getStoredToken,
   loginRequest,
   logoutRequest,
   registerCitizenRequest,
-  setStoredToken,
 } from '../api/authClient';
 import {
   fetchCitizenSavedProjects,
@@ -14,48 +13,45 @@ import {
   saveCitizenProject,
 } from '../api/citizenClient';
 
+/**
+ * AuthProvider backed by server-managed HttpOnly cookie sessions + double-submit CSRF.
+ * Never persists JWT bearer tokens or MFA tokens in localStorage or sessionStorage.
+ */
 export function AuthProvider({ children }) {
-  const [authState, setAuthState] = useState(() => {
-    const initialToken = getStoredToken();
-    return {
-      token: initialToken,
-      user: null,
-      isChecking: Boolean(initialToken),
-    };
-  });
+  const [authState, setAuthState] = useState(() => ({
+    token: null, // In-memory only (optional fallback for legacy views; cookies are primary)
+    user: null,
+    isChecking: Boolean(getCsrfCookie()),
+  }));
+  const [pendingMfa, setPendingMfa] = useState(null); // { status, token, user } in memory only
   const [savedProjectIds, setSavedProjectIds] = useState(() => new Set());
   const [authNotice, setAuthNotice] = useState('');
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
 
-  const syncSavedIds = useCallback(async (token) => {
-    if (!token) {
-      setSavedProjectIds(new Set());
-      return;
-    }
+  const syncSavedIds = useCallback(async () => {
     try {
-      const res = await fetchCitizenSavedProjects(token);
+      const res = await fetchCitizenSavedProjects(null);
       setSavedProjectIds(new Set((res.items || []).map((item) => item.project_id)));
     } catch {
       setSavedProjectIds(new Set());
     }
   }, []);
 
+  // Hydrate authenticated session via HttpOnly cookie on initial load / refresh
+  // Skip probe when no CSRF session companion cookie exists to avoid 401 console noise for anonymous visitors
   useEffect(() => {
-    const initialToken = getStoredToken();
-    if (!initialToken) return;
-
+    if (!getCsrfCookie()) return;
     let cancelled = false;
-    fetchCurrentUserRequest(initialToken)
+    fetchCurrentUserRequest(null)
       .then((user) => {
         if (cancelled) return;
-        setAuthState({ token: initialToken, user, isChecking: false });
-        syncSavedIds(initialToken);
+        setAuthState({ token: null, user, isChecking: false });
+        syncSavedIds();
       })
       .catch(() => {
         if (cancelled) return;
-        setStoredToken(null);
         setAuthState({ token: null, user: null, isChecking: false });
         setSavedProjectIds(new Set());
-        setAuthNotice('Your previous session expired. Please sign in again.');
       });
 
     return () => {
@@ -63,13 +59,13 @@ export function AuthProvider({ children }) {
     };
   }, [syncSavedIds]);
 
-  const applyTokenResponse = useCallback(
-    (tokenResponse) => {
-      const { access_token: token, user } = tokenResponse;
-      setStoredToken(token);
-      setAuthState({ token, user, isChecking: false });
+  const establishAuthenticatedSession = useCallback(
+    (user, inMemoryToken = null) => {
+      setJustLoggedOut(false);
+      setPendingMfa(null);
+      setAuthState({ token: inMemoryToken, user, isChecking: false });
       setAuthNotice('');
-      syncSavedIds(token);
+      syncSavedIds();
       return user;
     },
     [syncSavedIds]
@@ -78,38 +74,54 @@ export function AuthProvider({ children }) {
   const login = useCallback(
     async (email, password) => {
       const res = await loginRequest(email, password);
-      return applyTokenResponse(res);
+      if (res.mfa_status === 'ENROLLMENT_REQUIRED' || res.mfa_status === 'CHALLENGE_REQUIRED') {
+        setAuthState({ token: null, user: null, isChecking: false });
+        setPendingMfa({
+          status: res.mfa_status,
+          token: res.mfa_token,
+          user: res.user,
+        });
+        return { mfaStatus: res.mfa_status, user: res.user };
+      }
+      establishAuthenticatedSession(res.user, res.access_token || null);
+      return { mfaStatus: 'NONE', user: res.user };
     },
-    [applyTokenResponse]
+    [establishAuthenticatedSession]
+  );
+
+  const completeMfaSession = useCallback(
+    (mfaResponse) => {
+      return establishAuthenticatedSession(mfaResponse.user, mfaResponse.access_token || null);
+    },
+    [establishAuthenticatedSession]
   );
 
   const registerCitizen = useCallback(
     async (fullName, email, password) => {
       await registerCitizenRequest(fullName, email, password);
       const tokenResponse = await loginRequest(email, password);
-      return applyTokenResponse(tokenResponse);
+      establishAuthenticatedSession(tokenResponse.user, tokenResponse.access_token || null);
+      return tokenResponse.user;
     },
-    [applyTokenResponse]
+    [establishAuthenticatedSession]
   );
 
   const logout = useCallback(async () => {
-    const activeToken = authState.token;
-    setStoredToken(null);
+    setJustLoggedOut(true);
+    try {
+      await logoutRequest(authState.token);
+    } catch {
+      // Clear client state even if session already expired
+    }
+    setPendingMfa(null);
     setAuthState({ token: null, user: null, isChecking: false });
     setSavedProjectIds(new Set());
     setAuthNotice('');
-    if (activeToken) {
-      try {
-        await logoutRequest(activeToken);
-      } catch {
-        // Stateless JWT logout already cleared local session token
-      }
-    }
   }, [authState.token]);
 
   const toggleSaveProject = useCallback(
     async (projectId) => {
-      if (!authState.token || !authState.user) {
+      if (!authState.user) {
         const err = new Error('Sign in to save projects to your watchlist.');
         err.code = 'AUTH_REQUIRED';
         throw err;
@@ -140,22 +152,29 @@ export function AuthProvider({ children }) {
       token: authState.token,
       user: authState.user,
       isChecking: authState.isChecking,
-      isAuthenticated: Boolean(authState.token && authState.user),
+      isAuthenticated: Boolean(authState.user),
+      justLoggedOut,
+      pendingMfa,
+      clearPendingMfa: () => setPendingMfa(null),
       authNotice,
       clearAuthNotice: () => setAuthNotice(''),
       login,
+      completeMfaSession,
       registerCitizen,
       logout,
       savedProjectIds,
       toggleSaveProject,
-      refreshSavedProjects: () => syncSavedIds(authState.token),
+      refreshSavedProjects: syncSavedIds,
     }),
     [
       authState.token,
       authState.user,
       authState.isChecking,
+      justLoggedOut,
+      pendingMfa,
       authNotice,
       login,
+      completeMfaSession,
       registerCitizen,
       logout,
       savedProjectIds,

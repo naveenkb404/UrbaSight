@@ -45,6 +45,19 @@ def ensure_project_access(db: Session, *, project_id: int, current_user: User) -
         return project
 
     if current_user.role == UserRole.OFFICIAL.value:
+        if (
+            current_user.jurisdiction_state
+            and project.created_by_user_id != current_user.id
+            and project.state.strip().lower() != current_user.jurisdiction_state.strip().lower()
+        ) or (
+            current_user.jurisdiction_district
+            and project.created_by_user_id != current_user.id
+            and project.district.strip().lower() != current_user.jurisdiction_district.strip().lower()
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You are not authorized to access projects outside your assigned jurisdiction.",
+            )
         if project.created_by_user_id is not None and project.created_by_user_id != current_user.id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

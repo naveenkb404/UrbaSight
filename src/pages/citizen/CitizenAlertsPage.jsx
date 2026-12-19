@@ -19,7 +19,7 @@ import { useAuth } from '../../context/useAuth';
 import { formatDateTimeReadable, getStatusTone } from '../../utils/formatters';
 
 export function CitizenAlertsPage() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const navigate = useNavigate();
 
   const [alertsData, setAlertsData] = useState(null);
@@ -29,7 +29,7 @@ export function CitizenAlertsPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
+    if (!user) return;
     let cancelled = false;
     fetchCitizenAlerts(token)
       .then((res) => {
@@ -48,10 +48,10 @@ export function CitizenAlertsPage() {
     return () => {
       cancelled = true;
     };
-  }, [token, reloadKey]);
+  }, [token, user, reloadKey]);
 
   const handleMarkAllRead = async () => {
-    if (!token) return;
+    if (!user) return;
     setMarking(true);
     try {
       const updated = await markCitizenAlertsRead(token);

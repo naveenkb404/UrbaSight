@@ -13,7 +13,7 @@ import { fetchCitizenSavedProjects } from '../../api/citizenClient';
 import { useAuth } from '../../context/useAuth';
 
 export function CitizenSavedPage() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const navigate = useNavigate();
 
   const [items, setItems] = useState([]);
@@ -22,7 +22,7 @@ export function CitizenSavedPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
+    if (!user) return;
     let cancelled = false;
     fetchCitizenSavedProjects(token)
       .then((res) => {
@@ -41,7 +41,7 @@ export function CitizenSavedPage() {
     return () => {
       cancelled = true;
     };
-  }, [token, reloadKey]);
+  }, [token, user, reloadKey]);
 
   const handleSaveToggled = (projectId, nextSaved) => {
     if (!nextSaved) {

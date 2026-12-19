@@ -108,17 +108,29 @@ class UserResponse(BaseModel):
     role: UserRole
     is_active: bool
     is_verified: bool
+    officer_status: Optional[str] = None
+    mfa_required: bool = False
+    mfa_enabled: bool = False
+
+    @field_validator("mfa_required", "mfa_enabled", mode="before")
+    @classmethod
+    def coerce_bool_default(cls, v) -> bool:
+        return bool(v)
+    jurisdiction_state: Optional[str] = None
+    jurisdiction_district: Optional[str] = None
     created_at: datetime
     updated_at: datetime
     last_login: Optional[datetime] = None
 
 
 class TokenResponse(BaseModel):
-    """JWT access token response."""
+    """JWT access token or pre-MFA challenge response."""
 
-    access_token: str
+    access_token: str = ""
     token_type: str = "bearer"
-    expires_in: int
+    expires_in: int = 0
+    mfa_status: str = "NONE"
+    mfa_token: Optional[str] = None
     user: UserResponse
 
 

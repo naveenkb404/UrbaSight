@@ -27,6 +27,23 @@ const LoginPage = lazy(() =>
 const RegisterPage = lazy(() =>
   import('../pages/public/RegisterPage').then((m) => ({ default: m.RegisterPage }))
 );
+const OfficerApplyPage = lazy(() =>
+  import('../pages/official/OfficerApplyPage').then((m) => ({ default: m.OfficerApplyPage }))
+);
+const OfficerStatusPage = lazy(() =>
+  import('../pages/official/OfficerStatusPage').then((m) => ({ default: m.OfficerStatusPage }))
+);
+const OfficerLoginPage = lazy(() =>
+  import('../pages/official/OfficerLoginPage').then((m) => ({ default: m.OfficerLoginPage }))
+);
+const OfficerMfaSetupPage = lazy(() =>
+  import('../pages/official/OfficerMfaSetupPage').then((m) => ({ default: m.OfficerMfaSetupPage }))
+);
+const OfficerMfaVerifyPage = lazy(() =>
+  import('../pages/official/OfficerMfaVerifyPage').then((m) => ({
+    default: m.OfficerMfaVerifyPage,
+  }))
+);
 const CitizenDashboardPage = lazy(() =>
   import('../pages/citizen/CitizenDashboardPage').then((m) => ({
     default: m.CitizenDashboardPage,
@@ -66,7 +83,7 @@ export function AppRouter() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
-        {/* Public Experience (Zero authentication required) */}
+        {/* Public Experience & Officer Verification / Auth Flows */}
         <Route element={<PublicLayout />}>
           <Route index element={<LandingPage />} />
           <Route path="projects" element={<ProjectsDiscoveryPage />} />
@@ -74,6 +91,20 @@ export function AppRouter() {
           <Route path="map" element={<PublicMapPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
+
+          {/* Stage C Officer Verification & MFA Routes */}
+          <Route path="official/apply" element={<OfficerApplyPage />} />
+          <Route path="official/login" element={<OfficerLoginPage />} />
+          <Route
+            path="official/status"
+            element={
+              <RequireAuth loginPath="/official/login">
+                <OfficerStatusPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="official/mfa/setup" element={<OfficerMfaSetupPage />} />
+          <Route path="official/mfa/verify" element={<OfficerMfaVerifyPage />} />
         </Route>
 
         {/* Citizen Workspace (Authenticated accounts) */}

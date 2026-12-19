@@ -1,38 +1,11 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+import { apiFetchJson } from './httpClient';
 
-async function phase9Request(path, token, { method = 'GET', body = null } = {}) {
-  const headers = {};
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-  if (body !== null) {
-    headers['Content-Type'] = 'application/json';
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+function phase9Request(path, token = null, { method = 'GET', body = undefined } = {}) {
+  return apiFetchJson(path, {
     method,
-    headers,
-    body: body !== null ? JSON.stringify(body) : undefined,
+    token,
+    body: body === null ? undefined : body,
   });
-
-  let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    const message =
-      (data && (typeof data.detail === 'string' ? data.detail : data.detail?.[0]?.msg)) ||
-      `Request failed (${response.status})`;
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
 }
 
 function toQuery(params = {}) {

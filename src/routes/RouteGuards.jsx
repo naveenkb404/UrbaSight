@@ -15,10 +15,10 @@ function AuthLoadingShell() {
 
 /**
  * UI Navigation Guard requiring an authenticated session.
- * Backend endpoints still enforce authoritative JWT + RBAC checks independently.
+ * Backend endpoints still enforce authoritative session + RBAC + MFA checks independently.
  */
-export function RequireAuth({ children }) {
-  const { isAuthenticated, isChecking } = useAuth();
+export function RequireAuth({ children, loginPath = '/login' }) {
+  const { isAuthenticated, isChecking, justLoggedOut } = useAuth();
   const location = useLocation();
 
   if (isChecking) {
@@ -26,13 +26,16 @@ export function RequireAuth({ children }) {
   }
 
   if (!isAuthenticated) {
+    if (justLoggedOut) {
+      return <Navigate to="/" replace />;
+    }
     return (
       <Navigate
-        to="/login"
+        to={loginPath}
         replace
         state={{
           from: location,
-          notice: 'Please sign in to access your workspace.',
+          notice: 'Please sign in to access this page.',
         }}
       />
     );
@@ -42,20 +45,32 @@ export function RequireAuth({ children }) {
 }
 
 /**
- * UI Navigation Guard requiring one of the specified server-verified roles.
+ * UI Navigation Guard requiring one of the specified server-verified roles
+ * and approved + MFA-completed status for verified government officers.
  */
 export function RequireRole({ allowedRoles = [], children }) {
-  const { isAuthenticated, isChecking, user } = useAuth();
+  const { isAuthenticated, isChecking, justLoggedOut, user, pendingMfa } = useAuth();
   const location = useLocation();
 
   if (isChecking) {
     return <AuthLoadingShell />;
   }
 
+  if (pendingMfa?.status === 'ENROLLMENT_REQUIRED') {
+    return <Navigate to="/official/mfa/setup" replace />;
+  }
+  if (pendingMfa?.status === 'CHALLENGE_REQUIRED') {
+    return <Navigate to="/official/mfa/verify" replace />;
+  }
+
   if (!isAuthenticated) {
+    if (justLoggedOut) {
+      return <Navigate to="/" replace />;
+    }
+    const isGovRoute = location.pathname.startsWith('/gov');
     return (
       <Navigate
-        to="/login"
+        to={isGovRoute ? '/official/login' : '/login'}
         replace
         state={{
           from: location,
@@ -66,6 +81,9 @@ export function RequireRole({ allowedRoles = [], children }) {
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role)) {
+    if (user?.officer_status) {
+      return <Navigate to="/official/status" replace />;
+    }
     const fallback =
       user?.role === 'admin'
         ? '/admin'
@@ -73,6 +91,15 @@ export function RequireRole({ allowedRoles = [], children }) {
           ? '/gov/dashboard'
           : '/citizen';
     return <Navigate to={fallback} replace />;
+  }
+
+  if (user?.role === 'official') {
+    if (user.officer_status && user.officer_status !== 'APPROVED') {
+      return <Navigate to="/official/status" replace />;
+    }
+    if (user.mfa_required && !user.mfa_enabled) {
+      return <Navigate to="/official/login" replace />;
+    }
   }
 
   return children;

@@ -1,4 +1,15 @@
 from app.models.citizen import CitizenPreference, CitizenSavedProject
+from app.models.officer_auth import (
+    MFARecoveryCode,
+    OfficerApplication,
+    OfficerApplicationReview,
+    OfficerApplicationStatus,
+    OfficerDocumentType,
+    OfficerVerificationDocument,
+    SecurityAuditLog,
+    UserMFA,
+    UserSession,
+)
 from app.models.evidence import (
     EvidenceAnalysis,
     EvidenceFinding,

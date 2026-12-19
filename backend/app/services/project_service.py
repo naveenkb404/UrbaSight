@@ -20,6 +20,27 @@ from app.schemas.project import (
 )
 
 
+def _is_within_officer_jurisdiction(project: Project, current_user: User) -> bool:
+    """Return True if the project falls within an official's assigned jurisdiction or ownership."""
+    if current_user.role != UserRole.OFFICIAL.value:
+        return True
+    if not current_user.jurisdiction_state and not current_user.jurisdiction_district:
+        return True
+    if project.created_by_user_id == current_user.id:
+        return True
+    if (
+        current_user.jurisdiction_state
+        and project.state.strip().lower() != current_user.jurisdiction_state.strip().lower()
+    ):
+        return False
+    if (
+        current_user.jurisdiction_district
+        and project.district.strip().lower() != current_user.jurisdiction_district.strip().lower()
+    ):
+        return False
+    return True
+
+
 def _compute_total_pages(total: int, page_size: int) -> int:
     return math.ceil(total / page_size) if total > 0 else 0
 
@@ -73,12 +94,19 @@ def list_projects(
     """List projects respecting role visibility for archived records and internal fields."""
     is_privileged = current_user.role in (UserRole.ADMIN.value, UserRole.OFFICIAL.value)
     effective_include_archived = include_archived if is_privileged else False
+    effective_state = state
+    effective_district = district
+    if current_user.role == UserRole.OFFICIAL.value:
+        if current_user.jurisdiction_state and not effective_state:
+            effective_state = current_user.jurisdiction_state
+        if current_user.jurisdiction_district and not effective_district:
+            effective_district = current_user.jurisdiction_district
 
     items, total = project_repository.list_projects(
         db,
         search=search,
-        state=state,
-        district=district,
+        state=effective_state,
+        district=effective_district,
         city=city,
         category=category,
         status=project_status,
@@ -165,6 +193,13 @@ def get_project(db: Session, *, project_id: int, current_user: User) -> Project:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found.",
         )
+    if current_user.role == UserRole.OFFICIAL.value and not _is_within_officer_jurisdiction(
+        project, current_user
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Government Officials may only access projects within their assigned jurisdiction.",
+        )
     return project
 
 
@@ -211,6 +246,14 @@ def update_project(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Archived projects cannot be modified.",
+        )
+
+    if current_user.role == UserRole.OFFICIAL.value and not _is_within_officer_jurisdiction(
+        project, current_user
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Government Officials may only update projects within their assigned jurisdiction.",
         )
 
     if (

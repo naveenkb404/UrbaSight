@@ -80,9 +80,9 @@ export function GovernmentCompatShell({ activeView }) {
   };
 
   useEffect(() => {
-    if (isChecking || !token) return;
+    if (isChecking || !user) return;
     let cancelled = false;
-    fetchProjectsRequest({ token, page: 1, pageSize: 100 })
+    fetchProjectsRequest({ token, authenticated: Boolean(user), page: 1, pageSize: 100 })
       .then((res) => {
         if (cancelled) return;
         const mapped = (res.items || []).map(mapApiProjectToUi);
@@ -109,16 +109,16 @@ export function GovernmentCompatShell({ activeView }) {
     return () => {
       cancelled = true;
     };
-  }, [isChecking, token, reloadKey, projectId]);
+  }, [isChecking, token, user, reloadKey, projectId]);
 
   const handleNavigateView = (targetView) => {
     const route = VIEW_TO_ROUTE[targetView] || '/gov/dashboard';
     navigate(route);
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/');
+  const handleLogout = () => {
+    navigate('/', { replace: true });
+    void logout();
   };
 
   const handleAddProject = (newProj) => {

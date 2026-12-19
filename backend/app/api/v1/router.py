@@ -10,6 +10,7 @@ from app.api.v1.endpoints import (
     geotemporal,
     health,
     network_guard,
+    officer_applications,
     project_pulse,
     projects,
     risk_fusion,
@@ -23,6 +24,7 @@ api_router.include_router(auth.router)
 api_router.include_router(access.router)
 api_router.include_router(projects.router)
 api_router.include_router(citizen.router)
+api_router.include_router(officer_applications.router)
 api_router.include_router(project_pulse.router)
 api_router.include_router(fair_cost.router)
 api_router.include_router(geotemporal.router)

@@ -28,7 +28,7 @@ export function CitizenDashboardPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
+    if (!user) return;
     let cancelled = false;
     fetchCitizenDashboard(token)
       .then((res) => {
@@ -47,7 +47,7 @@ export function CitizenDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [token, reloadKey]);
+  }, [token, user, reloadKey]);
 
   const handleRefresh = () => {
     setLoading(true);

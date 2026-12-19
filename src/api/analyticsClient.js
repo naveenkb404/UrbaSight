@@ -1,34 +1,7 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+import { apiFetchJson } from './httpClient';
 
-async function analyticsRequest(path, token) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'GET',
-    headers,
-  });
-
-  let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    const message =
-      (data && (typeof data.detail === 'string' ? data.detail : data.detail?.[0]?.msg)) ||
-      `Request failed (${response.status})`;
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
+function analyticsRequest(path, token = null) {
+  return apiFetchJson(path, { method: 'GET', token });
 }
 
 export function fetchProjectPulseSummary(token) {

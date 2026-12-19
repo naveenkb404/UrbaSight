@@ -14,14 +14,18 @@ export function PublicLayout() {
       ? '/admin'
       : user?.role === 'official'
         ? '/gov/dashboard'
-        : '/citizen';
+        : user?.officer_status
+          ? '/official/status'
+          : '/citizen';
 
   const workspaceLabel =
     user?.role === 'admin'
       ? 'Admin Console'
       : user?.role === 'official'
         ? 'Official Workspace'
-        : 'Citizen Workspace';
+        : user?.officer_status
+          ? 'Application Status'
+          : 'Citizen Workspace';
 
   const handleLogout = async () => {
     setMobileMenuOpen(false);
@@ -213,6 +217,8 @@ export function PublicLayout() {
                   <Link to="/register">Register as Citizen</Link>
                   <Link to="/login">Sign In</Link>
                   <Link to="/citizen">Citizen Workspace</Link>
+                  <Link to="/official/apply">Officer Verification</Link>
+                  <Link to="/official/login">Officer Sign In</Link>
                 </div>
               </div>
             </div>

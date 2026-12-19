@@ -1,41 +1,7 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+import { apiFetchJson } from './httpClient';
 
-async function projectsApiRequest(path, options = {}) {
-  const { token, body, headers = {}, ...rest } = options;
-
-  const requestHeaders = {
-    'Content-Type': 'application/json',
-    ...headers,
-  };
-
-  if (token) {
-    requestHeaders.Authorization = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...rest,
-    headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-
-  let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    const message =
-      (data && (typeof data.detail === 'string' ? data.detail : data.detail?.[0]?.msg)) ||
-      `Request failed (${response.status})`;
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
+function projectsApiRequest(path, options = {}) {
+  return apiFetchJson(path, options);
 }
 
 function buildQueryString(params = {}) {
@@ -51,6 +17,7 @@ function buildQueryString(params = {}) {
 
 export function fetchProjectsRequest({
   token = null,
+  authenticated = false,
   search,
   state,
   district,
@@ -63,7 +30,7 @@ export function fetchProjectsRequest({
   page = 1,
   pageSize = 50,
 } = {}) {
-  const isAuthenticated = Boolean(token);
+  const isAuthenticated = Boolean(token || authenticated);
   const query = buildQueryString({
     search,
     state,

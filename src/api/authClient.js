@@ -1,102 +1,73 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+import { apiFetchJson } from './httpClient';
 
-const AUTH_TOKEN_STORAGE_KEY = 'urbasight_access_token';
-
+// Notice: No browser storage (sessionStorage/localStorage) is used for JWT tokens.
+// Authentication persists via server-managed HttpOnly cookies + double-submit CSRF.
 export function getStoredToken() {
-  try {
-    return window.sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return null;
 }
 
-export function setStoredToken(token) {
-  try {
-    if (token) {
-      window.sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
-    } else {
-      window.sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage errors in restricted browser contexts
-  }
-}
-
-async function apiRequest(path, options = {}) {
-  const { token, body, headers = {}, ...rest } = options;
-
-  const requestHeaders = {
-    'Content-Type': 'application/json',
-    ...headers,
-  };
-
-  if (token) {
-    requestHeaders.Authorization = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...rest,
-    headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-
-  let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    const message =
-      (data && (typeof data.detail === 'string' ? data.detail : data.detail?.[0]?.msg)) ||
-      `Request failed (${response.status})`;
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
+export function setStoredToken() {
+  // Intentionally no-op: browser session tokens are managed solely via HttpOnly cookies.
 }
 
 export function loginRequest(email, password) {
-  return apiRequest('/api/v1/auth/login', {
+  return apiFetchJson('/api/v1/auth/login', {
     method: 'POST',
     body: { email, password },
   });
 }
 
 export function registerCitizenRequest(fullName, email, password) {
-  return apiRequest('/api/v1/auth/register', {
+  return apiFetchJson('/api/v1/auth/register', {
     method: 'POST',
     body: { full_name: fullName, email, password },
   });
 }
 
-export function fetchCurrentUserRequest(token) {
-  return apiRequest('/api/v1/auth/me', {
+export function fetchCurrentUserRequest(token = null) {
+  return apiFetchJson('/api/v1/auth/me', {
     method: 'GET',
     token,
   });
 }
 
-export function logoutRequest(token) {
-  return apiRequest('/api/v1/auth/logout', {
+export function logoutRequest(token = null) {
+  return apiFetchJson('/api/v1/auth/logout', {
     method: 'POST',
     token,
   });
 }
 
-export function listUsersRequest(token) {
-  return apiRequest('/api/v1/auth/users', {
+export function logoutAllSessionsRequest(token = null) {
+  return apiFetchJson('/api/v1/auth/logout-all', {
+    method: 'POST',
+    token,
+  });
+}
+
+export function fetchMySessionsRequest(token = null) {
+  return apiFetchJson('/api/v1/auth/sessions', {
+    method: 'GET',
+    token,
+  });
+}
+
+export function revokeSessionRequest(sessionId, token = null) {
+  return apiFetchJson(`/api/v1/auth/sessions/${encodeURIComponent(sessionId)}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+export function listUsersRequest(token = null) {
+  return apiFetchJson('/api/v1/auth/users', {
     method: 'GET',
     token,
   });
 }
 
 export function createOfficialAccountRequest(token, payload) {
-  return apiRequest('/api/v1/auth/official-accounts', {
+  return apiFetchJson('/api/v1/auth/official-accounts', {
     method: 'POST',
     token,
     body: payload,
@@ -104,7 +75,7 @@ export function createOfficialAccountRequest(token, payload) {
 }
 
 export function updateUserStatusRequest(token, userId, payload) {
-  return apiRequest(`/api/v1/auth/users/${userId}/status`, {
+  return apiFetchJson(`/api/v1/auth/users/${userId}/status`, {
     method: 'PATCH',
     token,
     body: payload,

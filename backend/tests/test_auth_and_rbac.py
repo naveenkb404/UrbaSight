@@ -290,7 +290,8 @@ def test_rbac_permission_matrix_and_manipulated_role_rejection(auth_client):
         client, store, full_name="Citizen User", email="citizen@example.com", password="CitizenPass123", role=UserRole.CITIZEN
     )
 
-    # Missing token
+    # Missing token (and no persisted session cookie)
+    client.cookies.clear()
     assert client.get("/api/v1/access/admin-panel").status_code == 401
     assert client.get("/api/v1/access/public-portal").status_code == 401
 

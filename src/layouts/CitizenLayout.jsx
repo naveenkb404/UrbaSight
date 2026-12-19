@@ -24,9 +24,9 @@ export function CitizenLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/');
+  const handleLogout = () => {
+    navigate('/', { replace: true });
+    void logout();
   };
 
   return (
