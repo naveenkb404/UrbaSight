@@ -47,6 +47,7 @@ def create_session_and_token(
         user_agent=user_agent,
         expires_at=expires_at,
         last_activity_at=now,
+        step_up_verified_at=(now if mfa_verified else None),
     )
     if not isinstance(db, Session):
         token = create_access_token(

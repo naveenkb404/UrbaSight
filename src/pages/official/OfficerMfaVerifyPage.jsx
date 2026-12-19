@@ -19,7 +19,7 @@ export function OfficerMfaVerifyPage() {
   const [error, setError] = useState('');
 
   if (isAuthenticated && user) {
-    const dest = user.role === 'admin' ? '/admin' : '/gov/dashboard';
+    const dest = user.role === 'admin' ? '/admin/overview' : '/gov/dashboard';
     return <Navigate to={dest} replace />;
   }
 
@@ -45,7 +45,7 @@ export function OfficerMfaVerifyPage() {
 
       const user = completeMfaSession(res);
       if (user.role === 'admin') {
-        navigate('/admin', { replace: true });
+        navigate('/admin/overview', { replace: true });
       } else {
         navigate('/gov/dashboard', { replace: true });
       }

@@ -42,8 +42,18 @@ class Settings(BaseSettings):
     MFA_ENCRYPTION_KEY: Optional[str] = None
     MFA_CHALLENGE_EXPIRE_MINUTES: int = 5
     MFA_SETUP_EXPIRE_MINUTES: int = 15
+    STEP_UP_WINDOW_MINUTES: int = 10
+    ADMIN_INVITATION_EXPIRE_HOURS: int = 24
+    FRONTEND_BASE_URL: str = "http://localhost:5173"
     COOKIE_SECURE: bool = False
     COOKIE_SAMESITE: str = "lax"
+
+    SMTP_HOST: Optional[str] = None
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = None
+    SMTP_FROM_EMAIL: Optional[str] = None
+    SMTP_USE_TLS: bool = True
 
     RATE_LIMIT_ENABLED: bool = True
     AUTH_RATE_LIMIT_PER_MINUTE: int = 120

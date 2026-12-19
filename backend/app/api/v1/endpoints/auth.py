@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -18,6 +18,7 @@ from app.schemas.auth import (
     UserResponse,
     UserStatusUpdateRequest,
 )
+from app.schemas.admin_workspace import StepUpStatusResponse
 from app.schemas.officer_auth import (
     AdminMFAResetRequest,
     AdminMFAResetResponse,
@@ -318,6 +319,53 @@ def regenerate_mfa_recovery_codes(
         db, user=current_user, totp_code=payload.code, request=request
     )
     return MFARecoveryRegenerateResponse(recovery_codes=codes)
+
+
+@router.post(
+    "/mfa/step-up",
+    response_model=StepUpStatusResponse,
+    summary="Perform fresh TOTP step-up verification for sensitive admin actions",
+)
+def verify_mfa_step_up(
+    payload: MFACodeRequest,
+    request: Request,
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    db: Session = Depends(get_db),
+) -> StepUpStatusResponse:
+    verified_at = mfa_service.verify_step_up_challenge(
+        db,
+        user=current_user,
+        session_jti=getattr(request.state, "auth_jti", None),
+        totp_code=payload.code,
+        request=request,
+    )
+    return StepUpStatusResponse(
+        step_up_verified=True,
+        verified_at=verified_at,
+        expires_at=verified_at + timedelta(minutes=settings.STEP_UP_WINDOW_MINUTES),
+        window_minutes=settings.STEP_UP_WINDOW_MINUTES,
+    )
+
+
+@router.get(
+    "/mfa/step-up/status",
+    response_model=StepUpStatusResponse,
+    summary="Check whether the current admin session has an active step-up verification window",
+)
+def get_mfa_step_up_status(
+    request: Request,
+    _current_user: User = Depends(require_role(UserRole.ADMIN)),
+) -> StepUpStatusResponse:
+    step_up_at = getattr(request.state, "step_up_verified_at", None)
+    now = datetime.now(timezone.utc)
+    window = timedelta(minutes=settings.STEP_UP_WINDOW_MINUTES)
+    active = bool(step_up_at is not None and (now - step_up_at) <= window)
+    return StepUpStatusResponse(
+        step_up_verified=active,
+        verified_at=step_up_at if active else None,
+        expires_at=(step_up_at + window) if active else None,
+        window_minutes=settings.STEP_UP_WINDOW_MINUTES,
+    )
 
 
 @router.post(

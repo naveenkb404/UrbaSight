@@ -1,7 +1,8 @@
 import React, { Suspense, lazy } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { CitizenLayout } from '../layouts/CitizenLayout';
+import { AdminLayout } from '../layouts/AdminLayout';
 import { RequireAuth, RequireRole } from './RouteGuards';
 import { PageContainer, SkeletonCard } from '../components/ui';
 
@@ -60,6 +61,41 @@ const CitizenProfilePage = lazy(() =>
     default: m.CitizenProfilePage,
   }))
 );
+// Stage D Administrator Workspace Pages
+const AdminOverviewPage = lazy(() =>
+  import('../pages/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage }))
+);
+const AdminApplicationsPage = lazy(() =>
+  import('../pages/admin/AdminApplicationsPage').then((m) => ({ default: m.AdminApplicationsPage }))
+);
+const AdminApplicationDetailPage = lazy(() =>
+  import('../pages/admin/AdminApplicationDetailPage').then((m) => ({
+    default: m.AdminApplicationDetailPage,
+  }))
+);
+const AdminUsersPage = lazy(() =>
+  import('../pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
+);
+const AdminUserDetailPage = lazy(() =>
+  import('../pages/admin/AdminUserDetailPage').then((m) => ({ default: m.AdminUserDetailPage }))
+);
+const AdminInvitationsPage = lazy(() =>
+  import('../pages/admin/AdminInvitationsPage').then((m) => ({ default: m.AdminInvitationsPage }))
+);
+const AdminInvitationCreatePage = lazy(() =>
+  import('../pages/admin/AdminInvitationCreatePage').then((m) => ({
+    default: m.AdminInvitationCreatePage,
+  }))
+);
+const AcceptAdminInvitePage = lazy(() =>
+  import('../pages/admin/AcceptAdminInvitePage').then((m) => ({ default: m.AcceptAdminInvitePage }))
+);
+const AdminAuditLogsPage = lazy(() =>
+  import('../pages/admin/AdminAuditLogsPage').then((m) => ({ default: m.AdminAuditLogsPage }))
+);
+const AdminSessionsPage = lazy(() =>
+  import('../pages/admin/AdminSessionsPage').then((m) => ({ default: m.AdminSessionsPage }))
+);
 const GovernmentCompatShell = lazy(() =>
   import('../layouts/GovernmentCompatShell').then((m) => ({
     default: m.GovernmentCompatShell,
@@ -83,7 +119,7 @@ export function AppRouter() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
-        {/* Public Experience & Officer Verification / Auth Flows */}
+        {/* Public Experience, Officer Verification & Admin Invitation Acceptance */}
         <Route element={<PublicLayout />}>
           <Route index element={<LandingPage />} />
           <Route path="projects" element={<ProjectsDiscoveryPage />} />
@@ -105,6 +141,9 @@ export function AppRouter() {
           />
           <Route path="official/mfa/setup" element={<OfficerMfaSetupPage />} />
           <Route path="official/mfa/verify" element={<OfficerMfaVerifyPage />} />
+
+          {/* Stage D Recipient-Bound Administrator Invitation Acceptance */}
+          <Route path="admin/accept-invite/:token" element={<AcceptAdminInvitePage />} />
         </Route>
 
         {/* Citizen Workspace (Authenticated accounts) */}
@@ -121,6 +160,37 @@ export function AppRouter() {
           <Route path="alerts" element={<CitizenAlertsPage />} />
           <Route path="profile" element={<CitizenProfilePage />} />
         </Route>
+
+        {/* Stage D Civic Light Administrator Workspace */}
+        <Route
+          path="admin"
+          element={
+            <RequireRole allowedRoles={['admin']}>
+              <AdminLayout />
+            </RequireRole>
+          }
+        >
+          <Route index element={<Navigate to="/admin/overview" replace />} />
+          <Route path="overview" element={<AdminOverviewPage />} />
+          <Route path="applications" element={<AdminApplicationsPage />} />
+          <Route path="applications/:applicationId" element={<AdminApplicationDetailPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="users/:userId" element={<AdminUserDetailPage />} />
+          <Route path="invitations" element={<AdminInvitationsPage />} />
+          <Route path="invitations/create" element={<AdminInvitationCreatePage />} />
+          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          <Route path="sessions" element={<AdminSessionsPage />} />
+        </Route>
+
+        {/* Legacy Project Registry Console compatibility route for Admins */}
+        <Route
+          path="admin/projects"
+          element={
+            <RequireRole allowedRoles={['admin']}>
+              <GovernmentCompatShell activeView="admin_panel" />
+            </RequireRole>
+          }
+        />
 
         {/* Government Official & Admin Compatibility Routes (All Phase 1-10 engines preserved) */}
         <Route
@@ -208,14 +278,6 @@ export function AppRouter() {
           element={
             <RequireRole allowedRoles={['official', 'admin']}>
               <GovernmentCompatShell activeView="map" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="admin"
-          element={
-            <RequireRole allowedRoles={['admin']}>
-              <GovernmentCompatShell activeView="admin_panel" />
             </RequireRole>
           }
         />

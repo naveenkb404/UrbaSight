@@ -1,5 +1,7 @@
 from app.models.citizen import CitizenPreference, CitizenSavedProject
 from app.models.officer_auth import (
+    AdminInvitation,
+    AdminInvitationStatus,
     MFARecoveryCode,
     OfficerApplication,
     OfficerApplicationReview,

@@ -167,6 +167,9 @@ class UserSession(Base):
     last_activity_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    step_up_verified_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     revocation_reason: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
 
@@ -243,3 +246,59 @@ class SecurityAuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True, nullable=False
     )
+
+
+class AdminInvitationStatus(str, Enum):
+    """Lifecycle states for an administrator invitation."""
+
+    PENDING = "PENDING"
+    ACCEPTED = "ACCEPTED"
+    REVOKED = "REVOKED"
+    EXPIRED = "EXPIRED"
+
+
+class AdminInvitation(Base):
+    """Recipient-bound, single-use, SHA-256-hashed administrator invitation."""
+
+    __tablename__ = "admin_invitations"
+    __table_args__ = (
+        CheckConstraint(
+            "intended_role IN ('admin')",
+            name="ck_admin_invitations_valid_role",
+        ),
+        CheckConstraint(
+            "status IN ('PENDING', 'ACCEPTED', 'REVOKED', 'EXPIRED')",
+            name="ck_admin_invitations_valid_status",
+        ),
+        Index("ix_admin_invitations_email_status", "recipient_email", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    recipient_email: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
+    recipient_full_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    intended_role: Mapped[str] = mapped_column(
+        String(32), nullable=False, server_default=text("'admin'")
+    )
+    issuing_admin_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    accepted_by_user_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    status: Mapped[str] = mapped_column(
+        String(24), index=True, nullable=False, server_default=text("'PENDING'")
+    )
+    delivery_status: Mapped[str] = mapped_column(
+        String(40), nullable=False, server_default=text("'PENDING'")
+    )
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), index=True, nullable=False
+    )
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    revocation_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

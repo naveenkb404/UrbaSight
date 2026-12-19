@@ -89,6 +89,12 @@ export function AuthProvider({ children }) {
     [establishAuthenticatedSession]
   );
 
+  const beginPendingMfa = useCallback((mfaPayload) => {
+    setJustLoggedOut(false);
+    setAuthState({ token: null, user: null, isChecking: false });
+    setPendingMfa(mfaPayload);
+  }, []);
+
   const completeMfaSession = useCallback(
     (mfaResponse) => {
       return establishAuthenticatedSession(mfaResponse.user, mfaResponse.access_token || null);
@@ -155,6 +161,7 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(authState.user),
       justLoggedOut,
       pendingMfa,
+      beginPendingMfa,
       clearPendingMfa: () => setPendingMfa(null),
       authNotice,
       clearAuthNotice: () => setAuthNotice(''),
@@ -172,6 +179,7 @@ export function AuthProvider({ children }) {
       authState.isChecking,
       justLoggedOut,
       pendingMfa,
+      beginPendingMfa,
       authNotice,
       login,
       completeMfaSession,

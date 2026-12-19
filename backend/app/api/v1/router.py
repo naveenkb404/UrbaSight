@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
     access,
+    admin_workspace,
     auth,
     citizen,
     evidence,
@@ -25,6 +26,7 @@ api_router.include_router(access.router)
 api_router.include_router(projects.router)
 api_router.include_router(citizen.router)
 api_router.include_router(officer_applications.router)
+api_router.include_router(admin_workspace.router)
 api_router.include_router(project_pulse.router)
 api_router.include_router(fair_cost.router)
 api_router.include_router(geotemporal.router)

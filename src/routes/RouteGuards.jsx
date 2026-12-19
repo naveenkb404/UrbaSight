@@ -102,5 +102,9 @@ export function RequireRole({ allowedRoles = [], children }) {
     }
   }
 
+  if (user?.role === 'admin' && user.mfa_required && !user.mfa_enabled) {
+    return <Navigate to="/login" replace />;
+  }
+
   return children;
 }

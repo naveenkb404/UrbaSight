@@ -110,8 +110,11 @@ def start_enrollment(
     user: User,
     request: Optional[Request] = None,
 ) -> dict:
-    """Generate and persist an encrypted TOTP secret for enrollment (not enabled until confirmed)."""
+    """Generate and persist an encrypted TOTP secret for enrollment (idempotent under concurrency)."""
     _ensure_mfa_enrollment_eligible(user)
+    # Row-level lock on user serializes concurrent enrollment calls (e.g., StrictMode / double click)
+    db.scalar(select(User.id).where(User.id == user.id).with_for_update())
+
     existing = get_user_mfa(db, user.id)
     if existing is not None and existing.is_enabled:
         raise HTTPException(
@@ -119,40 +122,53 @@ def start_enrollment(
             detail="MFA is already enrolled and active for this account.",
         )
 
-    plain_secret = pyotp.random_base32()
-    try:
-        encrypted = encrypt_totp_secret(plain_secret)
-    except MFAConfigurationError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        )
+    now = datetime.now(timezone.utc)
+    plain_secret: Optional[str] = None
+    if existing is not None and existing.updated_at is not None:
+        age_sec = (now - existing.updated_at).total_seconds()
+        if age_sec < 60:
+            try:
+                plain_secret = decrypt_totp_secret(existing.encrypted_secret)
+            except MFAConfigurationError:
+                plain_secret = None
 
-    if existing is None:
-        existing = UserMFA(
-            user_id=user.id,
-            encrypted_secret=encrypted,
-            is_enabled=False,
-            failed_attempts=0,
+    if plain_secret is None:
+        plain_secret = pyotp.random_base32()
+        try:
+            encrypted = encrypt_totp_secret(plain_secret)
+        except MFAConfigurationError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=str(exc),
+            )
+
+        if existing is None:
+            existing = UserMFA(
+                user_id=user.id,
+                encrypted_secret=encrypted,
+                is_enabled=False,
+                failed_attempts=0,
+            )
+            db.add(existing)
+        else:
+            existing.encrypted_secret = encrypted
+            existing.is_enabled = False
+            existing.enrolled_at = None
+            existing.last_used_totp_step = None
+            existing.failed_attempts = 0
+            existing.locked_until = None
+
+        audit_service.record_security_event(
+            db,
+            event_type="MFA_ENROLLMENT_STARTED",
+            outcome="SUCCESS",
+            actor_user_id=user.id,
+            target_user_id=user.id,
+            request=request,
         )
-        db.add(existing)
+        db.commit()
     else:
-        existing.encrypted_secret = encrypted
-        existing.is_enabled = False
-        existing.enrolled_at = None
-        existing.last_used_totp_step = None
-        existing.failed_attempts = 0
-        existing.locked_until = None
-
-    audit_service.record_security_event(
-        db,
-        event_type="MFA_ENROLLMENT_STARTED",
-        outcome="SUCCESS",
-        actor_user_id=user.id,
-        target_user_id=user.id,
-        request=request,
-    )
-    db.commit()
+        db.commit()
 
     totp = pyotp.TOTP(plain_secret, interval=TOTP_INTERVAL_SECONDS)
     otpauth_uri = totp.provisioning_uri(name=user.email, issuer_name="UrbaSight")
@@ -443,3 +459,77 @@ def admin_reset_user_mfa(
         "revoked_sessions": revoked_count,
         "message": "MFA has been reset and existing sessions were revoked. The user must re-enroll in MFA on next login.",
     }
+
+
+def verify_step_up_challenge(
+    db: Session,
+    *,
+    user: User,
+    session_jti: Optional[str],
+    totp_code: str,
+    request: Optional[Request] = None,
+) -> datetime:
+    """Verify a fresh TOTP code for an authenticated user and stamp step_up_verified_at on UserSession."""
+    if not session_jti:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An active server-tracked session is required for step-up authentication.",
+        )
+
+    session = session_service.get_session_by_jti(db, session_jti)
+    if session is None or session.user_id != user.id or session.revoked_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Active session could not be verified.",
+        )
+
+    mfa = get_user_mfa(db, user.id)
+    if mfa is None or not mfa.is_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="TOTP MFA must be enrolled before performing step-up authentication.",
+        )
+    _check_lockout(mfa)
+
+    try:
+        plain_secret = decrypt_totp_secret(mfa.encrypted_secret)
+    except MFAConfigurationError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
+
+    matched_step = _verify_totp_with_replay_guard(
+        plain_secret, totp_code, last_used_step=mfa.last_used_totp_step
+    )
+    if matched_step == -1:
+        _record_failure(
+            db, mfa, user, "ADMIN_STEP_UP_FAILED", "Replayed TOTP code during step-up.", request
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="This verification code has already been used. Wait for the next 30-second code.",
+        )
+    if matched_step is None:
+        _record_failure(
+            db, mfa, user, "ADMIN_STEP_UP_FAILED", "Invalid TOTP code during step-up.", request
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authenticator verification code.",
+        )
+
+    now = datetime.now(timezone.utc)
+    mfa.last_used_totp_step = matched_step
+    mfa.failed_attempts = 0
+    mfa.locked_until = None
+    session.step_up_verified_at = now
+    session.mfa_verified = True
+
+    audit_service.record_security_event(
+        db,
+        event_type="ADMIN_STEP_UP_VERIFIED",
+        outcome="SUCCESS",
+        actor_user_id=user.id,
+        target_user_id=user.id,
+        request=request,
+    )
+    db.commit()
+    return now

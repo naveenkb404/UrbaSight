@@ -590,6 +590,12 @@
     border-bottom: 1px solid var(--us-border);
     padding: 16px 20px;
   }
+  .us-admin-sidebar {
+    display: none;
+  }
+  .us-admin-header .us-mobile-menu-btn {
+    display: inline-flex;
+  }
   .us-citizen-main {
     padding: 24px 20px;
   }
@@ -597,7 +603,8 @@
 
 @media (max-width: 768px) {
   .us-pub-nav,
-  .us-pub-actions--desktop {
+  .us-pub-actions--desktop,
+  .us-brand__tag {
     display: none;
   }
   .us-mobile-menu-btn {

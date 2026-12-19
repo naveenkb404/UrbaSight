@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hmac
 from typing import Callable, Optional, Tuple
 
@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import decode_access_token, decode_mfa_token
 from app.models.officer_auth import OfficerApplicationStatus, UserMFA, UserSession
@@ -103,6 +104,7 @@ def get_current_user(
     now = datetime.now(timezone.utc)
     token_jti = payload.get("jti")
     mfa_verified = bool(payload.get("mfa", False))
+    step_up_verified_at: Optional[datetime] = None
 
     if token_jti and isinstance(db, Session):
         session = db.scalar(
@@ -118,6 +120,7 @@ def get_current_user(
                 headers={"WWW-Authenticate": "Bearer"},
             )
         mfa_verified = bool(session.mfa_verified)
+        step_up_verified_at = session.step_up_verified_at
         # Throttled last_activity_at update (>60s) to avoid unnecessary write amplification
         if (now - session.last_activity_at).total_seconds() > 60:
             session.last_activity_at = now
@@ -125,6 +128,7 @@ def get_current_user(
 
     request.state.auth_jti = str(token_jti) if token_jti else None
     request.state.mfa_verified = mfa_verified
+    request.state.step_up_verified_at = step_up_verified_at
     request.state.auth_via_cookie = via_cookie
     return user
 
@@ -171,11 +175,12 @@ def require_role(*allowed_roles: UserRole) -> Callable[[User], User]:
                 detail="Insufficient permissions for this resource.",
             )
 
-        # Multi-condition Government Officer verification & MFA enforcement
+        # Multi-condition Government Officer & Administrator verification & MFA enforcement
         is_privileged_route = UserRole.CITIZEN not in allowed_roles
-        if user_role == UserRole.OFFICIAL and is_privileged_route:
+        if user_role in (UserRole.OFFICIAL, UserRole.ADMIN) and is_privileged_route:
             if (
-                current_user.officer_status is not None
+                user_role == UserRole.OFFICIAL
+                and current_user.officer_status is not None
                 and current_user.officer_status != OfficerApplicationStatus.APPROVED.value
             ):
                 audit_service.record_security_event(
@@ -201,24 +206,54 @@ def require_role(*allowed_roles: UserRole) -> Callable[[User], User]:
             requires_mfa = bool(current_user.mfa_required or (mfa_record and mfa_record.is_enabled))
             session_mfa_ok = bool(getattr(request.state, "mfa_verified", False))
             if requires_mfa and (mfa_record is None or not mfa_record.is_enabled or not session_mfa_ok):
+                role_label = "Administrator" if user_role == UserRole.ADMIN else "Government Officer"
                 audit_service.record_security_event(
                     db,
                     event_type="UNAUTHORIZED_PRIVILEGED_ACCESS",
                     outcome="DENIED",
                     actor_user_id=current_user.id,
-                    reason="Multi-factor authentication verification required for government workspace.",
-                    metadata={"path": request.url.path},
+                    reason=f"{role_label} multi-factor authentication verification required.",
+                    metadata={"path": request.url.path, "role": user_role.value},
                     request=request,
                     commit=True,
                 )
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Multi-factor authentication is required before accessing government workspace endpoints.",
+                    detail=f"{role_label} multi-factor authentication is required before accessing privileged endpoints.",
                 )
 
         return current_user
 
     return role_checker
+
+
+def require_admin_step_up(
+    request: Request,
+    admin_user: User = Depends(require_role(UserRole.ADMIN)),
+    db: Session = Depends(get_db),
+) -> User:
+    """Enforce recent server-verified MFA step-up authentication for high-impact admin actions."""
+    step_up_at: Optional[datetime] = getattr(request.state, "step_up_verified_at", None)
+    now = datetime.now(timezone.utc)
+    window = timedelta(minutes=settings.STEP_UP_WINDOW_MINUTES)
+
+    if step_up_at is None or (now - step_up_at) > window:
+        audit_service.record_security_event(
+            db,
+            event_type="ADMIN_STEP_UP_REQUIRED",
+            outcome="DENIED",
+            actor_user_id=admin_user.id,
+            reason="Sensitive admin action blocked pending recent MFA step-up verification.",
+            metadata={"path": request.url.path, "method": request.method},
+            request=request,
+            commit=True,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Recent MFA step-up verification is required for this sensitive administrative action.",
+            headers={"X-Step-Up-Required": "true"},
+        )
+    return admin_user
 
 
 def require_mfa_token(

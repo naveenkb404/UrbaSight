@@ -1,8 +1,9 @@
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile, status
 from fastapi.security import HTTPAuthorizationCredentials
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -133,13 +134,14 @@ async def submit_my_additional_info(
 )
 def admin_list_officer_applications(
     status_filter: Optional[OfficerApplicationStatus] = Query(default=None, alias="status"),
+    search: Optional[str] = Query(default=None, max_length=120),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     _admin_user: User = Depends(require_role(UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> OfficerApplicationListResponse:
     return officer_application_service.list_applications_admin(
-        db, status_filter=status_filter, page=page, page_size=page_size
+        db, status_filter=status_filter, search=search, page=page, page_size=page_size
     )
 
 
@@ -334,16 +336,35 @@ def admin_transition_application_status(
 def admin_list_security_audit_logs(
     event_type: Optional[str] = Query(default=None, max_length=80),
     actor_user_id: Optional[int] = Query(default=None),
+    outcome: Optional[str] = Query(default=None, max_length=24),
+    search: Optional[str] = Query(default=None, max_length=120),
+    date_from: Optional[datetime] = Query(default=None),
+    date_to: Optional[datetime] = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=200),
     _admin_user: User = Depends(require_role(UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> SecurityAuditLogListResponse:
     conditions = []
-    if event_type:
+    if event_type and event_type.strip():
         conditions.append(SecurityAuditLog.event_type == event_type.strip())
     if actor_user_id is not None:
         conditions.append(SecurityAuditLog.actor_user_id == actor_user_id)
+    if outcome and outcome.strip():
+        conditions.append(SecurityAuditLog.outcome == outcome.strip().upper())
+    if date_from is not None:
+        conditions.append(SecurityAuditLog.created_at >= date_from)
+    if date_to is not None:
+        conditions.append(SecurityAuditLog.created_at <= date_to)
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        conditions.append(
+            or_(
+                SecurityAuditLog.event_type.ilike(pattern),
+                SecurityAuditLog.reason.ilike(pattern),
+                SecurityAuditLog.request_id.ilike(pattern),
+            )
+        )
 
     total = db.scalar(select(func.count()).select_from(SecurityAuditLog).where(*conditions)) or 0
     rows = list(

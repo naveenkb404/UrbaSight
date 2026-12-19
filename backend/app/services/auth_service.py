@@ -119,7 +119,8 @@ def authenticate_user(
     )
     mfa_enabled = bool(mfa and mfa.is_enabled)
     needs_mfa_step = bool(
-        (user.role == UserRole.OFFICIAL.value and user.mfa_required) or mfa_enabled
+        (user.role in (UserRole.OFFICIAL.value, UserRole.ADMIN.value) and user.mfa_required)
+        or mfa_enabled
     )
 
     if needs_mfa_step:

@@ -25,7 +25,7 @@ import { useAuth } from '../../context/useAuth';
 
 export function OfficerMfaSetupPage() {
   const navigate = useNavigate();
-  const { pendingMfa, completeMfaSession } = useAuth();
+  const { user, pendingMfa, completeMfaSession } = useAuth();
 
   const [enrollData, setEnrollData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -179,7 +179,14 @@ export function OfficerMfaSetupPage() {
               <Button variant="secondary" onClick={handleCopyRecoveryCodes} leftIcon={<Check size={15} />}>
                 {copied ? 'Copied to Clipboard' : 'Copy Recovery Codes'}
               </Button>
-              <Button variant="primary" onClick={() => navigate('/gov/dashboard', { replace: true })}>
+              <Button
+                variant="primary"
+                onClick={() =>
+                  navigate(user?.role === 'admin' ? '/admin/overview' : '/gov/dashboard', {
+                    replace: true,
+                  })
+                }
+              >
                 I Saved My Codes — Enter Workspace
               </Button>
             </div>

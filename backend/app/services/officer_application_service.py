@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException, Request, UploadFile, status
 from PIL import Image, UnidentifiedImageError
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -503,12 +503,25 @@ def list_applications_admin(
     db: Session,
     *,
     status_filter: Optional[OfficerApplicationStatus] = None,
+    search: Optional[str] = None,
     page: int = 1,
     page_size: int = 20,
 ) -> OfficerApplicationListResponse:
     conditions = []
     if status_filter is not None:
         conditions.append(OfficerApplication.status == status_filter.value)
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        conditions.append(
+            or_(
+                OfficerApplication.application_reference.ilike(pattern),
+                OfficerApplication.full_name.ilike(pattern),
+                OfficerApplication.official_email.ilike(pattern),
+                OfficerApplication.department.ilike(pattern),
+                OfficerApplication.district.ilike(pattern),
+                OfficerApplication.state.ilike(pattern),
+            )
+        )
 
     total = db.scalar(select(func.count()).select_from(OfficerApplication).where(*conditions)) or 0
     rows = list(
