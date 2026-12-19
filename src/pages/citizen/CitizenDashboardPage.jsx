@@ -235,7 +235,7 @@ export function CitizenDashboardPage() {
       <div className="us-grid-2">
         <Card>
           <CardHeader>
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <CardTitle>Saved Watchlist</CardTitle>
               <Link
                 to="/citizen/saved"
@@ -293,7 +293,7 @@ export function CitizenDashboardPage() {
 
         <Card>
           <CardHeader>
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <CardTitle>Recent Project Alerts</CardTitle>
               <Link
                 to="/citizen/alerts"

@@ -348,6 +348,8 @@
   box-shadow: var(--us-shadow-sm);
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .us-card--elevated {

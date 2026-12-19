@@ -91,9 +91,9 @@ export function AdminOverviewPage() {
           flexWrap: 'wrap',
         }}
       >
-        <div>
+        <div style={{ minWidth: 0, maxWidth: '100%' }}>
           <div className="us-section__eyebrow">Administrator Workspace</div>
-          <h1 className="us-section__title" style={{ fontSize: '1.8rem' }}>
+          <h1 className="us-section__title" style={{ fontSize: 'clamp(1.3rem, 4.5vw, 1.8rem)' }}>
             Governance & Security Overview
           </h1>
           <p className="us-section__subtitle" style={{ marginTop: '6px' }}>
@@ -238,7 +238,7 @@ export function AdminOverviewPage() {
       <div className="us-grid-2">
         <Card>
           <CardHeader>
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <CardTitle>Recent Officer Applications</CardTitle>
               <Link
                 to="/admin/applications"
@@ -270,9 +270,10 @@ export function AdminOverviewPage() {
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       gap: '12px',
+                      flexWrap: 'wrap',
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0, flex: '1 1 180px' }}>
                       <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
                         {app.full_name}{' '}
                         <span style={{ fontFamily: 'var(--us-font-mono)', fontSize: '0.76rem', color: 'var(--us-text-secondary)' }}>
@@ -299,7 +300,7 @@ export function AdminOverviewPage() {
 
         <Card>
           <CardHeader>
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <CardTitle>Recent Security Audit Activity</CardTitle>
               <Link
                 to="/admin/audit-logs"
@@ -330,10 +331,11 @@ export function AdminOverviewPage() {
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       gap: '10px',
+                      flexWrap: 'wrap',
                       fontSize: '0.82rem',
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0, flex: '1 1 160px' }}>
                       <div style={{ fontWeight: 700 }}>{formatEnumLabel(evt.event_type)}</div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--us-text-secondary)' }}>
                         {formatDateTimeReadable(evt.created_at)}

@@ -173,7 +173,7 @@ export function AdminLayout() {
           </div>
         </aside>
 
-        <main id="main-content" className="us-citizen-main" tabIndex={-1} style={{ maxWidth: '1240px' }}>
+        <main id="main-content" className="us-citizen-main" tabIndex={-1} style={{ maxWidth: '1240px', minWidth: 0 }}>
           <Outlet />
         </main>
       </div>
