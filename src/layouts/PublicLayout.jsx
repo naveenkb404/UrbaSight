@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, ShieldCheck, User, X } from '../components/Icons';
 import { Button, Drawer, PageContainer } from '../components/ui';
 import { useAuth } from '../context/useAuth';
@@ -7,7 +7,18 @@ import { useAuth } from '../context/useAuth';
 export function PublicLayout() {
   const { isAuthenticated, user, logout, authNotice, clearAuthNotice } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isLanding = location.pathname === '/';
+  const useOverlayHeader = isLanding && !isScrolled && !authNotice;
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const workspacePath =
     user?.role === 'admin'
@@ -38,14 +49,14 @@ export function PublicLayout() {
       <a href="#main-content" className="us-skip-link">
         Skip to main content
       </a>
-      <header className="us-pub-header">
+      <header className={`us-pub-header ${useOverlayHeader ? 'us-pub-header--overlay' : ''}`}>
         <div className="us-pub-header__inner">
           <Link to="/" className="us-brand" aria-label="UrbaSight Home">
             <span className="us-brand__mark" aria-hidden="true">
               <ShieldCheck size={19} />
             </span>
             <span>UrbaSight</span>
-            <span className="us-brand__tag">Public Portal</span>
+            {!useOverlayHeader && <span className="us-brand__tag">Public Portal</span>}
           </Link>
 
           <nav className="us-pub-nav" aria-label="Primary public navigation">
@@ -64,7 +75,7 @@ export function PublicLayout() {
                 `us-pub-nav__link ${isActive ? 'us-pub-nav__link--active' : ''}`
               }
             >
-              Explore Projects
+              Projects
             </NavLink>
             <NavLink
               to="/map"
@@ -83,7 +94,7 @@ export function PublicLayout() {
             {isAuthenticated ? (
               <>
                 <Button
-                  variant="mint"
+                  variant={useOverlayHeader ? 'secondary' : 'mint'}
                   size="sm"
                   leftIcon={<User size={15} />}
                   onClick={() => navigate(workspacePath)}
@@ -93,6 +104,7 @@ export function PublicLayout() {
                 <Button
                   variant="ghost"
                   size="sm"
+                  className={useOverlayHeader ? 'us-overlay-ghost-btn' : ''}
                   leftIcon={<LogOut size={15} />}
                   onClick={handleLogout}
                 >
@@ -101,12 +113,21 @@ export function PublicLayout() {
               </>
             ) : (
               <>
-                <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={useOverlayHeader ? 'us-overlay-ghost-btn' : ''}
+                  onClick={() => navigate('/login')}
+                >
                   Sign In
                 </Button>
-                <Button variant="primary" size="sm" onClick={() => navigate('/register')}>
-                  Citizen Account
-                </Button>
+                <button
+                  type="button"
+                  className={useOverlayHeader ? 'us-overlay-outline-btn' : 'us-btn us-btn--primary us-btn--sm'}
+                  onClick={() => navigate('/register')}
+                >
+                  Get Started
+                </button>
               </>
             )}
           </div>
