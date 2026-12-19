@@ -82,6 +82,43 @@ export function fetchProjectsRequest({
   return projectsApiRequest(endpoint, { method: 'GET', token });
 }
 
+export function fetchPublicProjectsRequest({
+  search,
+  state,
+  district,
+  city,
+  category,
+  status,
+  minBudget,
+  maxBudget,
+  sortBy = 'created_at',
+  sortOrder = 'desc',
+  page = 1,
+  pageSize = 12,
+} = {}) {
+  const query = buildQueryString({
+    search,
+    state,
+    district,
+    city,
+    category,
+    status,
+    min_budget: minBudget,
+    max_budget: maxBudget,
+    sort_by: sortBy,
+    sort_order: sortOrder,
+    page,
+    page_size: pageSize,
+  });
+  return projectsApiRequest(`/api/v1/projects/public${query}`, { method: 'GET' });
+}
+
+export function fetchPublicProjectById(projectId) {
+  return projectsApiRequest(`/api/v1/projects/public/${encodeURIComponent(projectId)}`, {
+    method: 'GET',
+  });
+}
+
 export function createProjectRequest(token, payload) {
   return projectsApiRequest('/api/v1/projects', {
     method: 'POST',

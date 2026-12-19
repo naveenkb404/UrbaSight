@@ -1,3 +1,4 @@
+from app.models.citizen import CitizenPreference, CitizenSavedProject
 from app.models.evidence import (
     EvidenceAnalysis,
     EvidenceFinding,
@@ -27,4 +28,6 @@ __all__ = [
     "RiskAssessmentSignal",
     "RiskSignalCorrelation",
     "AuditReview",
+    "CitizenPreference",
+    "CitizenSavedProject",
 ]

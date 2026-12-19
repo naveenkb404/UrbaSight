@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     access,
     auth,
+    citizen,
     evidence,
     explain_audit,
     fair_cost,
@@ -21,6 +22,7 @@ api_router.include_router(health.router, tags=["health"])
 api_router.include_router(auth.router)
 api_router.include_router(access.router)
 api_router.include_router(projects.router)
+api_router.include_router(citizen.router)
 api_router.include_router(project_pulse.router)
 api_router.include_router(fair_cost.router)
 api_router.include_router(geotemporal.router)

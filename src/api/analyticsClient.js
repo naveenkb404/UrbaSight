@@ -47,6 +47,14 @@ export function fetchFairCostById(token, projectId) {
   return analyticsRequest(`/api/v1/fair-cost/projects/${projectId}`, token);
 }
 
+export function fetchPublicProjectPulse(projectId) {
+  return analyticsRequest(`/api/v1/project-pulse/public/projects/${encodeURIComponent(projectId)}`, null);
+}
+
+export function fetchPublicFairCost(projectId) {
+  return analyticsRequest(`/api/v1/fair-cost/public/projects/${encodeURIComponent(projectId)}`, null);
+}
+
 function toQuery(params = {}) {
   const qs = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {
