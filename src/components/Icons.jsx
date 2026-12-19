@@ -477,3 +477,74 @@ export const Sliders = (props) => (
     <line x1="17" y1="16" x2="23" y2="16" />
   </IconBase>
 );
+
+export const BarChart3 = (props) => (
+  <IconBase {...props}>
+    <path d="M3 3v18h18" />
+    <path d="M18 17V9" />
+    <path d="M13 17V5" />
+    <path d="M8 17v-3" />
+  </IconBase>
+);
+
+export const Briefcase = (props) => (
+  <IconBase {...props}>
+    <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+  </IconBase>
+);
+
+export const DollarSign = (props) => (
+  <IconBase {...props}>
+    <line x1="12" y1="1" x2="12" y2="23" />
+    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+  </IconBase>
+);
+
+export const FileSearch = (props) => (
+  <IconBase {...props}>
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+    <polyline points="14 2 14 8 20 8" />
+    <circle cx="11.5" cy="14.5" r="2.5" />
+    <path d="M13.25 16.25 15 18" />
+  </IconBase>
+);
+
+export const Globe = (props) => (
+  <IconBase {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <line x1="2" y1="12" x2="22" y2="12" />
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  </IconBase>
+);
+
+export const Network = (props) => (
+  <IconBase {...props}>
+    <rect x="16" y="16" width="6" height="6" rx="1" />
+    <rect x="2" y="16" width="6" height="6" rx="1" />
+    <rect x="9" y="2" width="6" height="6" rx="1" />
+    <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+    <path d="M12 12V8" />
+  </IconBase>
+);
+
+export const RotateCcw = (props) => (
+  <IconBase {...props}>
+    <polyline points="1 4 1 10 7 10" />
+    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+  </IconBase>
+);
+
+export const Play = (props) => (
+  <IconBase {...props}>
+    <polygon points="5 3 19 12 5 21 5 3" />
+  </IconBase>
+);
+
+export const Upload = (props) => (
+  <IconBase {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
+    <line x1="12" y1="3" x2="12" y2="15" />
+  </IconBase>
+);

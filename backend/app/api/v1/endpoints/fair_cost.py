@@ -26,12 +26,13 @@ def get_fair_cost_summary(
     state: Optional[str] = Query(default=None, max_length=100),
     district: Optional[str] = Query(default=None, max_length=100),
     category: Optional[str] = Query(default=None, max_length=120),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> FairCostSummaryResponse:
     """Return portfolio-wide deterministic expenditure and budget variance intelligence."""
     return fair_cost_service.get_fair_cost_summary(
         db,
+        current_user=current_user,
         search=search,
         state=state,
         district=district,
@@ -46,11 +47,13 @@ def get_fair_cost_summary(
 )
 def get_project_fair_cost(
     project_id: int,
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> FairCostAnalysisResponse:
     """Return detailed explainable budget utilization and cost risk analysis for a project."""
-    return fair_cost_service.get_fair_cost_for_id(db, project_id=project_id)
+    return fair_cost_service.get_fair_cost_for_id(
+        db, project_id=project_id, current_user=current_user
+    )
 
 
 @router.get(

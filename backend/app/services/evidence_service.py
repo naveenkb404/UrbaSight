@@ -7,6 +7,7 @@ from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.project_auth import ensure_official_project_access
 from app.core.storage import get_evidence_storage
 from app.models.evidence import ProjectEvidence
 from app.models.project import Project
@@ -45,25 +46,13 @@ def ensure_project_access(db: Session, *, project_id: int, current_user: User) -
         return project
 
     if current_user.role == UserRole.OFFICIAL.value:
-        if (
-            current_user.jurisdiction_state
-            and project.created_by_user_id != current_user.id
-            and project.state.strip().lower() != current_user.jurisdiction_state.strip().lower()
-        ) or (
-            current_user.jurisdiction_district
-            and project.created_by_user_id != current_user.id
-            and project.district.strip().lower() != current_user.jurisdiction_district.strip().lower()
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You are not authorized to access projects outside your assigned jurisdiction.",
-            )
-        if project.created_by_user_id is not None and project.created_by_user_id != current_user.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You are not authorized to access evidence for another user's project.",
-            )
-        return project
+        return ensure_official_project_access(
+            db,
+            project=project,
+            current_user=current_user,
+            enforce_unscoped_ownership=True,
+            detail="You are not authorized to access this project outside your assigned jurisdiction or ownership scope.",
+        )
 
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,

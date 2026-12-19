@@ -1,11 +1,12 @@
 from decimal import Decimal
 from typing import Optional, Union
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import require_active_user, require_role
+from app.core.project_auth import assert_verified_privileged_user
 from app.models.user import User, UserRole
 from app.schemas.project import (
     ProjectArchiveResponse,
@@ -97,6 +98,7 @@ def create_project(
     summary="List projects with search, filtering, sorting, and pagination",
 )
 def list_projects(
+    request: Request,
     search: Optional[str] = Query(default=None, max_length=120),
     state: Optional[str] = Query(default=None, max_length=100),
     district: Optional[str] = Query(default=None, max_length=100),
@@ -114,6 +116,7 @@ def list_projects(
     db: Session = Depends(get_db),
 ) -> Union[ProjectListResponse, PublicProjectListResponse]:
     """Retrieve projects with role-aware visibility."""
+    assert_verified_privileged_user(db, current_user=current_user, request=request)
     return project_service.list_projects(
         db,
         current_user=current_user,
@@ -140,10 +143,12 @@ def list_projects(
 )
 def get_project(
     project_id: int,
+    request: Request,
     current_user: User = Depends(require_active_user),
     db: Session = Depends(get_db),
 ) -> Union[ProjectResponse, PublicProjectResponse]:
     """Retrieve a single project record with role-based field scoping."""
+    assert_verified_privileged_user(db, current_user=current_user, request=request)
     return project_service.get_project_response(
         db, project_id=project_id, current_user=current_user
     )

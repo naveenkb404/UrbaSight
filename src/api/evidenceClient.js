@@ -40,6 +40,8 @@ export async function fetchEvidenceFileBlobUrl(token, evidenceId) {
   const response = await fetch(`${API_BASE_URL}/api/v1/evidence/${evidenceId}/file`, {
     method: 'GET',
     headers,
+    credentials: 'include',
+    cache: 'no-store',
   });
 
   if (!response.ok) {

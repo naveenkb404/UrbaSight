@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { CitizenLayout } from '../layouts/CitizenLayout';
 import { AdminLayout } from '../layouts/AdminLayout';
+import { GovernmentLayout } from '../layouts/GovernmentLayout';
 import { RequireAuth, RequireRole } from './RouteGuards';
 import { PageContainer, SkeletonCard } from '../components/ui';
 
@@ -95,6 +96,49 @@ const AdminAuditLogsPage = lazy(() =>
 );
 const AdminSessionsPage = lazy(() =>
   import('../pages/admin/AdminSessionsPage').then((m) => ({ default: m.AdminSessionsPage }))
+);
+// Stage E Government Official Workspace Pages
+const GovDashboardPage = lazy(() =>
+  import('../pages/gov/GovDashboardPage').then((m) => ({ default: m.GovDashboardPage }))
+);
+const GovProjectsPage = lazy(() =>
+  import('../pages/gov/GovProjectsPage').then((m) => ({ default: m.GovProjectsPage }))
+);
+const GovProjectDetailPage = lazy(() =>
+  import('../pages/gov/GovProjectDetailPage').then((m) => ({ default: m.GovProjectDetailPage }))
+);
+const GovProjectPulsePage = lazy(() =>
+  import('../pages/gov/GovProjectPulsePage').then((m) => ({ default: m.GovProjectPulsePage }))
+);
+const GovFairCostPage = lazy(() =>
+  import('../pages/gov/GovFairCostPage').then((m) => ({ default: m.GovFairCostPage }))
+);
+const GovGeoTemporalPage = lazy(() =>
+  import('../pages/gov/GovGeoTemporalPage').then((m) => ({ default: m.GovGeoTemporalPage }))
+);
+const GovEvidencePage = lazy(() =>
+  import('../pages/gov/GovEvidencePage').then((m) => ({ default: m.GovEvidencePage }))
+);
+const GovNetworkGuardPage = lazy(() =>
+  import('../pages/gov/GovNetworkGuardPage').then((m) => ({ default: m.GovNetworkGuardPage }))
+);
+const GovTerraVerifyPage = lazy(() =>
+  import('../pages/gov/GovTerraVerifyPage').then((m) => ({ default: m.GovTerraVerifyPage }))
+);
+const GovRiskFusionPage = lazy(() =>
+  import('../pages/gov/GovRiskFusionPage').then((m) => ({ default: m.GovRiskFusionPage }))
+);
+const GovExplainAuditPage = lazy(() =>
+  import('../pages/gov/GovExplainAuditPage').then((m) => ({ default: m.GovExplainAuditPage }))
+);
+const GovMapPage = lazy(() =>
+  import('../pages/gov/GovMapPage').then((m) => ({ default: m.GovMapPage }))
+);
+const GovProfilePage = lazy(() =>
+  import('../pages/gov/GovProfilePage').then((m) => ({ default: m.GovProfilePage }))
+);
+const GovSecurityPage = lazy(() =>
+  import('../pages/gov/GovSecurityPage').then((m) => ({ default: m.GovSecurityPage }))
 );
 const GovernmentCompatShell = lazy(() =>
   import('../layouts/GovernmentCompatShell').then((m) => ({
@@ -192,95 +236,34 @@ export function AppRouter() {
           }
         />
 
-        {/* Government Official & Admin Compatibility Routes (All Phase 1-10 engines preserved) */}
+        {/* Stage E Civic Light Government Official Operations Workspace */}
         <Route
-          path="gov/dashboard"
+          path="gov"
           element={
             <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="dashboard" />
+              <GovernmentLayout />
             </RequireRole>
           }
-        />
-        <Route
-          path="gov/projects"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="intelligence" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/projects/:projectId"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="intelligence" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/risk"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="risk" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/geotemporal"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="geotemporal" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/faircost"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="faircost" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/projectpulse"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="projectpulse" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/evidence"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="workflow" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/audit"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="explainaudit" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/audit/:projectId"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="explainaudit" />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="gov/map"
-          element={
-            <RequireRole allowedRoles={['official', 'admin']}>
-              <GovernmentCompatShell activeView="map" />
-            </RequireRole>
-          }
-        />
+        >
+          <Route index element={<Navigate to="/gov/dashboard" replace />} />
+          <Route path="dashboard" element={<GovDashboardPage />} />
+          <Route path="projects" element={<GovProjectsPage />} />
+          <Route path="projects/:projectId" element={<GovProjectDetailPage />} />
+          <Route path="projectpulse" element={<GovProjectPulsePage />} />
+          <Route path="faircost" element={<GovFairCostPage />} />
+          <Route path="geotemporal" element={<GovGeoTemporalPage />} />
+          <Route path="evidence" element={<GovEvidencePage />} />
+          <Route path="networkguard" element={<GovNetworkGuardPage />} />
+          <Route path="terraverify" element={<GovTerraVerifyPage />} />
+          <Route path="risk" element={<GovRiskFusionPage />} />
+          <Route path="audit" element={<GovExplainAuditPage />} />
+          <Route path="audit/:projectId" element={<GovExplainAuditPage />} />
+          <Route path="map" element={<GovMapPage />} />
+          <Route path="investigations" element={<Navigate to="/gov/risk" replace />} />
+          <Route path="reviews" element={<Navigate to="/gov/audit" replace />} />
+          <Route path="profile" element={<GovProfilePage />} />
+          <Route path="security" element={<GovSecurityPage />} />
+        </Route>
 
         {/* Fallback 404 inside Public Layout */}
         <Route element={<PublicLayout />}>

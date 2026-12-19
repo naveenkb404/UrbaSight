@@ -6,6 +6,11 @@ from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.project_auth import (
+    can_official_access_project,
+    ensure_official_project_access,
+    resolve_official_geo_filters,
+)
 from app.models.project import Project
 from app.models.user import User, UserRole
 from app.repositories import project_repository
@@ -22,23 +27,7 @@ from app.schemas.project import (
 
 def _is_within_officer_jurisdiction(project: Project, current_user: User) -> bool:
     """Return True if the project falls within an official's assigned jurisdiction or ownership."""
-    if current_user.role != UserRole.OFFICIAL.value:
-        return True
-    if not current_user.jurisdiction_state and not current_user.jurisdiction_district:
-        return True
-    if project.created_by_user_id == current_user.id:
-        return True
-    if (
-        current_user.jurisdiction_state
-        and project.state.strip().lower() != current_user.jurisdiction_state.strip().lower()
-    ):
-        return False
-    if (
-        current_user.jurisdiction_district
-        and project.district.strip().lower() != current_user.jurisdiction_district.strip().lower()
-    ):
-        return False
-    return True
+    return can_official_access_project(project, current_user, enforce_unscoped_ownership=False)
 
 
 def _compute_total_pages(total: int, page_size: int) -> int:
@@ -94,13 +83,17 @@ def list_projects(
     """List projects respecting role visibility for archived records and internal fields."""
     is_privileged = current_user.role in (UserRole.ADMIN.value, UserRole.OFFICIAL.value)
     effective_include_archived = include_archived if is_privileged else False
-    effective_state = state
-    effective_district = district
-    if current_user.role == UserRole.OFFICIAL.value:
-        if current_user.jurisdiction_state and not effective_state:
-            effective_state = current_user.jurisdiction_state
-        if current_user.jurisdiction_district and not effective_district:
-            effective_district = current_user.jurisdiction_district
+    effective_state, effective_district, force_empty = resolve_official_geo_filters(
+        current_user, state=state, district=district
+    )
+    if force_empty:
+        return ProjectListResponse(
+            items=[],
+            total=0,
+            page=page,
+            page_size=page_size,
+            total_pages=0,
+        )
 
     items, total = project_repository.list_projects(
         db,
@@ -193,11 +186,12 @@ def get_project(db: Session, *, project_id: int, current_user: User) -> Project:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found.",
         )
-    if current_user.role == UserRole.OFFICIAL.value and not _is_within_officer_jurisdiction(
-        project, current_user
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+    if current_user.role == UserRole.OFFICIAL.value:
+        ensure_official_project_access(
+            db,
+            project=project,
+            current_user=current_user,
+            enforce_unscoped_ownership=False,
             detail="Government Officials may only access projects within their assigned jurisdiction.",
         )
     return project

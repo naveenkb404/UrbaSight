@@ -86,6 +86,13 @@ export function fetchPublicProjectById(projectId) {
   });
 }
 
+export function fetchAuthorizedProjectById(projectId, token = null) {
+  return projectsApiRequest(`/api/v1/projects/${encodeURIComponent(projectId)}`, {
+    method: 'GET',
+    token,
+  });
+}
+
 export function createProjectRequest(token, payload) {
   return projectsApiRequest('/api/v1/projects', {
     method: 'POST',

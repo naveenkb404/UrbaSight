@@ -6,7 +6,12 @@ from typing import Dict, List, Optional, Set, Tuple
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.project_auth import (
+    can_official_access_project,
+    ensure_official_project_access,
+)
 from app.models.project import Project
+from app.models.user import User
 from app.repositories import geotemporal_repository, project_repository
 from app.schemas.fair_cost import FairCostAnalysisResponse
 from app.schemas.geotemporal import (
@@ -108,6 +113,7 @@ def _build_region_counts(
 def get_distribution(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     state: Optional[str] = None,
     district: Optional[str] = None,
     category: Optional[str] = None,
@@ -116,7 +122,12 @@ def get_distribution(
     """Section 4A: Geographic distribution across states, districts, and cities."""
     now = datetime.now(timezone.utc)
     projects = geotemporal_repository.fetch_active_projects(
-        db, state=state, district=district, category=category, limit=limit
+        db,
+        current_user=current_user,
+        state=state,
+        district=district,
+        category=category,
+        limit=limit,
     )
     total = len(projects)
     geocoded = sum(1 for p in projects if _has_coords(p))
@@ -263,6 +274,7 @@ def _run_geodesic_dbscan(
 def get_spatial_clusters(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     eps_meters: float = 2000.0,
     min_points: int = 2,
     state: Optional[str] = None,
@@ -274,7 +286,12 @@ def get_spatial_clusters(
     """Section 4B: PostGIS WGS84 geodesic DBSCAN clustering & intra-cluster disparity detection."""
     now = datetime.now(timezone.utc)
     projects = geotemporal_repository.fetch_active_projects(
-        db, state=state, district=district, category=category, limit=limit
+        db,
+        current_user=current_user,
+        state=state,
+        district=district,
+        category=category,
+        limit=limit,
     )
     geocoded = [p for p in projects if _has_coords(p)]
     missing_count = len(projects) - len(geocoded)
@@ -461,6 +478,7 @@ def get_spatial_clusters(
 def get_spatial_risks(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     state: Optional[str] = None,
     district: Optional[str] = None,
     category: Optional[str] = None,
@@ -470,7 +488,12 @@ def get_spatial_risks(
     """Section 4C: Aggregate ProjectPulse AI and FairCost AI risks by state/district."""
     now = datetime.now(timezone.utc)
     projects = geotemporal_repository.fetch_active_projects(
-        db, state=state, district=district, category=category, limit=limit
+        db,
+        current_user=current_user,
+        state=state,
+        district=district,
+        category=category,
+        limit=limit,
     )
     pulse_map, cost_map = _evaluate_pulse_and_cost(db, projects, reference_date)
 
@@ -583,6 +606,7 @@ def _period_key(dt: date, granularity: TemporalGranularity) -> str:
 def get_temporal_trends(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     granularity: TemporalGranularity = "monthly",
     state: Optional[str] = None,
     district: Optional[str] = None,
@@ -593,7 +617,12 @@ def get_temporal_trends(
     """Section 4D: Monthly/quarterly lifecycle, deadline, and delay trend analysis."""
     now = datetime.now(timezone.utc)
     projects = geotemporal_repository.fetch_active_projects(
-        db, state=state, district=district, category=category, limit=limit
+        db,
+        current_user=current_user,
+        state=state,
+        district=district,
+        category=category,
+        limit=limit,
     )
     pulse_map, _cost_map = _evaluate_pulse_and_cost(db, projects, reference_date)
 
@@ -735,6 +764,7 @@ def get_temporal_trends(
 def get_regional_comparison(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     state: Optional[str] = None,
     category: Optional[str] = None,
     limit: int = 500,
@@ -743,7 +773,7 @@ def get_regional_comparison(
     """Section 4E: Regional performance comparison & correlation analysis."""
     now = datetime.now(timezone.utc)
     projects = geotemporal_repository.fetch_active_projects(
-        db, state=state, category=category, limit=limit
+        db, current_user=current_user, state=state, category=category, limit=limit
     )
     pulse_map, cost_map = _evaluate_pulse_and_cost(db, projects, reference_date)
 
@@ -847,6 +877,7 @@ def get_project_geotemporal(
     db: Session,
     *,
     project_id: int,
+    current_user: Optional[User] = None,
     radius_meters: float = 2000.0,
     limit: int = 25,
     reference_date: Optional[date] = None,
@@ -858,6 +889,13 @@ def get_project_geotemporal(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found.",
+        )
+    if current_user is not None:
+        ensure_official_project_access(
+            db,
+            project=project,
+            current_user=current_user,
+            enforce_unscoped_ownership=False,
         )
 
     pulse = project_pulse_service.analyze_project(project, reference_date=reference_date)
@@ -912,6 +950,10 @@ def get_project_geotemporal(
         for nbr_id, dist_m in neighbor_pairs:
             nbr = project_repository.get_by_id(db, nbr_id)
             if nbr is None:
+                continue
+            if current_user is not None and not can_official_access_project(
+                nbr, current_user, enforce_unscoped_ownership=False
+            ):
                 continue
             time_gap: Optional[int] = None
             if project.start_date is not None and nbr.start_date is not None:
@@ -1031,6 +1073,7 @@ def get_project_geotemporal(
 def get_summary(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     eps_meters: float = 2000.0,
     min_points: int = 2,
     state: Optional[str] = None,
@@ -1039,9 +1082,12 @@ def get_summary(
     reference_date: Optional[date] = None,
 ) -> GeoTemporalSummaryResponse:
     """Combined GeoTemporal AI summary across distribution, clusters, risks, and temporal trends."""
-    dist = get_distribution(db, state=state, district=district, category=category)
+    dist = get_distribution(
+        db, current_user=current_user, state=state, district=district, category=category
+    )
     clusters = get_spatial_clusters(
         db,
+        current_user=current_user,
         eps_meters=eps_meters,
         min_points=min_points,
         state=state,
@@ -1050,10 +1096,20 @@ def get_summary(
         reference_date=reference_date,
     )
     risks = get_spatial_risks(
-        db, state=state, district=district, category=category, reference_date=reference_date
+        db,
+        current_user=current_user,
+        state=state,
+        district=district,
+        category=category,
+        reference_date=reference_date,
     )
     trends = get_temporal_trends(
-        db, state=state, district=district, category=category, reference_date=reference_date
+        db,
+        current_user=current_user,
+        state=state,
+        district=district,
+        category=category,
+        reference_date=reference_date,
     )
 
     combined_findings = (risks.findings + clusters.findings + trends.findings + dist.findings)[:10]

@@ -52,11 +52,12 @@ def get_geotemporal_summary(
     district: Optional[str] = Query(default=None, max_length=100),
     category: Optional[str] = Query(default=None, max_length=120),
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> GeoTemporalSummaryResponse:
     return geotemporal_service.get_summary(
         db,
+        current_user=current_user,
         eps_meters=eps_meters,
         min_points=min_points,
         state=state,
@@ -76,11 +77,16 @@ def get_geotemporal_distribution(
     district: Optional[str] = Query(default=None, max_length=100),
     category: Optional[str] = Query(default=None, max_length=120),
     limit: int = Query(default=500, ge=1, le=1000),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> GeoDistributionResponse:
     return geotemporal_service.get_distribution(
-        db, state=state, district=district, category=category, limit=limit
+        db,
+        current_user=current_user,
+        state=state,
+        district=district,
+        category=category,
+        limit=limit,
     )
 
 
@@ -97,11 +103,12 @@ def get_geotemporal_clusters(
     category: Optional[str] = Query(default=None, max_length=120),
     limit: int = Query(default=500, ge=1, le=1000),
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> SpatialClustersResponse:
     return geotemporal_service.get_spatial_clusters(
         db,
+        current_user=current_user,
         eps_meters=eps_meters,
         min_points=min_points,
         state=state,
@@ -123,11 +130,12 @@ def get_geotemporal_spatial_risks(
     category: Optional[str] = Query(default=None, max_length=120),
     limit: int = Query(default=500, ge=1, le=1000),
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> SpatialRisksResponse:
     return geotemporal_service.get_spatial_risks(
         db,
+        current_user=current_user,
         state=state,
         district=district,
         category=category,
@@ -148,11 +156,12 @@ def get_geotemporal_temporal_trends(
     category: Optional[str] = Query(default=None, max_length=120),
     limit: int = Query(default=500, ge=1, le=1000),
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> TemporalTrendsResponse:
     return geotemporal_service.get_temporal_trends(
         db,
+        current_user=current_user,
         granularity=granularity,
         state=state,
         district=district,
@@ -172,11 +181,16 @@ def get_geotemporal_regional_comparison(
     category: Optional[str] = Query(default=None, max_length=120),
     limit: int = Query(default=500, ge=1, le=1000),
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> RegionalComparisonResponse:
     return geotemporal_service.get_regional_comparison(
-        db, state=state, category=category, limit=limit, reference_date=as_of_date
+        db,
+        current_user=current_user,
+        state=state,
+        category=category,
+        limit=limit,
+        reference_date=as_of_date,
     )
 
 
@@ -190,11 +204,12 @@ def get_project_geotemporal(
     radius_meters: float = Query(default=2000.0, ge=50.0, le=50000.0),
     limit: int = Query(default=25, ge=1, le=100),
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> ProjectGeoTemporalResponse:
     return geotemporal_service.get_project_geotemporal(
         db,
+        current_user=current_user,
         project_id=project_id,
         radius_meters=radius_meters,
         limit=limit,

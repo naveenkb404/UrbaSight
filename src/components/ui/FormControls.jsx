@@ -132,3 +132,45 @@ export const SearchField = ({
     </div>
   );
 };
+
+export const Textarea = ({
+  label,
+  hint,
+  error,
+  required = false,
+  id,
+  className = '',
+  textareaClassName = '',
+  rows = 3,
+  ...rest
+}) => {
+  const autoId = useId();
+  const fieldId = id || autoId;
+
+  return (
+    <div className={`us-field ${className}`.trim()}>
+      {label && (
+        <label htmlFor={fieldId} className="us-field__label">
+          {label}
+          {required && <span className="us-field__required">*</span>}
+        </label>
+      )}
+      <textarea
+        id={fieldId}
+        rows={rows}
+        required={required}
+        aria-invalid={Boolean(error) || undefined}
+        className={`us-input ${error ? 'us-input--error' : ''} ${textareaClassName}`.trim()}
+        style={{ height: 'auto', minHeight: '76px', paddingTop: '8px', paddingBottom: '8px', resize: 'vertical' }}
+        {...rest}
+      />
+      {error ? (
+        <span className="us-field__error" role="alert">
+          {error}
+        </span>
+      ) : hint ? (
+        <span className="us-field__hint">{hint}</span>
+      ) : null}
+    </div>
+  );
+};

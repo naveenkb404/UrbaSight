@@ -16,6 +16,17 @@ export function formatCurrencyINR(amount) {
   }).format(value);
 }
 
+export function formatLakhs(amount) {
+  if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
+    return 'Not reported';
+  }
+  const value = Number(amount);
+  return `₹${value.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} L`;
+}
+
 export function formatExactINR(amount) {
   if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
     return 'Not reported';

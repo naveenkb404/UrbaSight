@@ -2,9 +2,10 @@
 
 from typing import Dict, List, Optional
 
-from sqlalchemy import desc, func, or_, select, update
+from sqlalchemy import desc, func, select, update
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.project_auth import apply_official_project_scope
 from app.models.project import Project
 from app.models.risk_fusion import (
     AuditReview,
@@ -12,7 +13,7 @@ from app.models.risk_fusion import (
     RiskAssessmentSignal,
     RiskSignalCorrelation,
 )
-from app.models.user import User, UserRole
+from app.models.user import User
 
 
 def fetch_authorized_active_projects(
@@ -22,13 +23,7 @@ def fetch_authorized_active_projects(
     limit: int = 200,
 ) -> List[Project]:
     stmt = select(Project).where(Project.is_archived.is_(False))
-    if current_user.role == UserRole.OFFICIAL.value:
-        stmt = stmt.where(
-            or_(
-                Project.created_by_user_id.is_(None),
-                Project.created_by_user_id == current_user.id,
-            )
-        )
+    stmt = apply_official_project_scope(stmt, current_user, enforce_unscoped_ownership=True)
     stmt = stmt.order_by(Project.created_at.desc(), Project.id.desc()).limit(limit)
     return list(db.execute(stmt).scalars().all())
 
