@@ -194,10 +194,26 @@
   cursor: pointer;
 }
 
+/* --- Landing Page Ambient Cyan + Slight Warm Yellow Canvas (Dribbble Palette) --- */
+.us-landing {
+  background:
+    radial-gradient(circle at 12% 38%, rgba(165, 243, 252, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 90% 56%, rgba(254, 249, 195, 0.42) 0%, transparent 44%),
+    radial-gradient(circle at 14% 84%, rgba(153, 246, 228, 0.22) 0%, transparent 40%),
+    #ffffff;
+}
+
+.us-landing .us-section__eyebrow {
+  color: #14a89e;
+}
+
 /* --- Dedicated Relative Hero Stage (No Clipping of Floating Search Card) --- */
 .us-hero-stage {
   position: relative;
-  background: #ffffff;
+  background:
+    radial-gradient(circle at 86% 100%, rgba(254, 249, 195, 0.48) 0%, transparent 48%),
+    radial-gradient(circle at 12% 96%, rgba(165, 243, 252, 0.34) 0%, transparent 46%),
+    #ffffff;
   padding-bottom: 48px;
 }
 
@@ -210,7 +226,7 @@
   align-items: center;
   padding: 104px 0 96px;
   overflow: hidden;
-  background: #0f172a;
+  background: #1c1917;
 }
 
 .us-hero-fullbleed__bg {
@@ -225,8 +241,10 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(95deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.56) 52%, rgba(15, 23, 42, 0.28) 100%),
-    linear-gradient(180deg, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.08) 45%, rgba(15, 23, 42, 0.54) 100%);
+    radial-gradient(circle at 78% 18%, rgba(254, 240, 138, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 92% 82%, rgba(45, 212, 191, 0.14) 0%, transparent 42%),
+    linear-gradient(95deg, rgba(24, 24, 27, 0.82) 0%, rgba(28, 25, 23, 0.56) 52%, rgba(28, 25, 23, 0.24) 100%),
+    linear-gradient(180deg, rgba(24, 24, 27, 0.42) 0%, rgba(24, 24, 27, 0.08) 48%, rgba(20, 32, 36, 0.5) 100%);
 }
 
 .us-hero-fullbleed__content {
@@ -273,16 +291,16 @@
   gap: 8px;
   padding: 12px 22px;
   border-radius: 10px;
-  background: var(--us-color-civic-teal);
+  background: linear-gradient(135deg, #12a89d 0%, #0d9488 100%);
   color: #ffffff !important;
   font-weight: 600;
   font-size: 0.92rem;
-  box-shadow: 0 10px 26px rgba(13, 148, 136, 0.34);
-  transition: background-color 0.16s ease, transform 0.16s ease;
+  box-shadow: 0 10px 26px rgba(45, 212, 191, 0.34);
+  transition: filter 0.16s ease, transform 0.16s ease;
 }
 
 .us-hero-fullbleed__cta:hover {
-  background: var(--us-color-deep-teal);
+  filter: brightness(0.93);
   transform: translateY(-1px);
 }
 
@@ -316,10 +334,12 @@
   display: flex;
   align-items: center;
   background: #ffffff;
-  border: 1px solid var(--us-border);
+  border: 1px solid rgba(153, 246, 228, 0.72);
   border-radius: 16px;
   padding: 14px 16px 14px 22px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.11);
+  box-shadow:
+    0 22px 54px rgba(45, 212, 191, 0.15),
+    0 8px 22px rgba(15, 23, 42, 0.06);
 }
 
 .us-float-search-field {
@@ -359,7 +379,7 @@
 }
 
 .us-float-search-field__icon {
-  color: var(--us-color-civic-teal);
+  color: #2bc0b6;
   flex-shrink: 0;
 }
 
@@ -397,20 +417,20 @@
   margin-left: 8px;
   border-radius: 12px;
   border: none;
-  background: var(--us-color-civic-teal);
+  background: linear-gradient(135deg, #43cfc4 0%, #26b8ae 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(13, 148, 136, 0.28);
-  transition: background-color 0.16s ease, transform 0.15s ease;
+  box-shadow: 0 10px 24px rgba(45, 212, 191, 0.34);
+  transition: filter 0.16s ease, transform 0.15s ease;
   flex-shrink: 0;
 }
 
 .us-float-search-submit:hover {
-  background: var(--us-color-deep-teal);
+  filter: brightness(0.93);
   transform: translateY(-1px);
 }
 
@@ -425,6 +445,10 @@
 .us-about-section {
   border-top: none;
   padding-top: 24px;
+  background:
+    radial-gradient(circle at 8% 72%, rgba(165, 243, 252, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 92% 78%, rgba(254, 249, 195, 0.45) 0%, transparent 45%),
+    #ffffff;
 }
 
 .us-about-showcase {
@@ -458,16 +482,16 @@
   position: absolute;
   top: 22px;
   right: -18px;
-  background: linear-gradient(135deg, rgba(13, 148, 136, 0.94) 0%, rgba(15, 118, 110, 0.94) 100%);
+  background: linear-gradient(135deg, rgba(16, 163, 154, 0.95) 0%, rgba(13, 148, 136, 0.95) 100%);
   color: #ffffff;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   border-radius: 14px;
   padding: 14px 18px;
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 16px 36px rgba(13, 148, 136, 0.28);
+  box-shadow: 0 18px 38px rgba(45, 212, 191, 0.32);
   max-width: 270px;
 }
 
@@ -511,8 +535,8 @@
   gap: 12px;
   padding: 16px;
   border-radius: 14px;
-  background: var(--us-color-bg);
-  border: 1px solid var(--us-border);
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 56%, #fefce8 100%);
+  border: 1px solid #ccfbf1;
 }
 
 .us-about-metric__value {
@@ -569,8 +593,9 @@
   width: 58px;
   height: 58px;
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--us-color-soft-mint) 0%, var(--us-color-mint-accent) 100%);
-  color: var(--us-color-deep-teal);
+  background: linear-gradient(135deg, #ccfbf1 0%, #ecfeff 58%, #fef9c3 100%);
+  color: #0f766e;
+  border: 1px solid rgba(153, 246, 228, 0.65);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -582,7 +607,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--us-color-civic-teal);
+  color: #14a89e;
   margin-bottom: 4px;
 }
 
@@ -657,14 +682,16 @@
 /* --- Stakeholder Role Cards --- */
 .us-role-card {
   background: #ffffff;
-  border: 1px solid var(--us-border);
+  border: 1px solid rgba(204, 251, 241, 0.9);
   border-radius: 16px;
   padding: 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.03);
+  box-shadow:
+    0 12px 30px rgba(45, 212, 191, 0.07),
+    0 4px 12px rgba(15, 23, 42, 0.03);
 }
 
 .us-role-card__quote {
@@ -685,9 +712,9 @@
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  background: var(--us-color-soft-mint);
-  border: 1px solid var(--us-color-mint-accent);
-  color: var(--us-color-deep-teal);
+  background: linear-gradient(135deg, #fef9c3 0%, #ccfbf1 100%);
+  border: 1px solid #99f6e4;
+  color: #0f766e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -705,14 +732,16 @@
   color: var(--us-text-secondary);
 }
 
-/* --- Signature Soft-Mint Rounded Gradient Banner (Bottom CTA) --- */
+/* --- Signature Cyan + Slight Warm Yellow Rounded Gradient Banner (Bottom CTA) --- */
 .us-mint-cta-card {
-  background: linear-gradient(135deg, #d1fae5 0%, #ccfbf1 52%, #e0f2fe 100%);
+  background: linear-gradient(135deg, #a7f3eb 0%, #cffafe 48%, #fef9c3 100%);
   border: 1px solid #99f6e4;
   border-radius: 26px;
   padding: 56px 32px;
   text-align: center;
-  box-shadow: 0 18px 46px rgba(13, 148, 136, 0.08);
+  box-shadow:
+    0 20px 50px rgba(45, 212, 191, 0.14),
+    0 6px 18px rgba(250, 204, 21, 0.08);
 }
 
 .us-mint-cta-card__title {
