@@ -190,13 +190,13 @@
 }
 
 .us-btn--primary {
-  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  background: linear-gradient(135deg, #4bc4b8 0%, #2f9f96 100%);
   color: var(--us-text-inverse);
-  box-shadow: 0 6px 18px rgba(6, 182, 212, 0.26);
+  box-shadow: 0 6px 18px rgba(127, 213, 202, 0.36);
 }
 
 .us-btn--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+  background: linear-gradient(135deg, #39b0a4 0%, #23877f 100%);
 }
 
 .us-btn--secondary {
@@ -342,12 +342,12 @@
 
 /* Cards */
 .us-card {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--us-border);
   border-radius: var(--us-radius-lg);
   box-shadow:
-    0 10px 28px rgba(6, 182, 212, 0.08),
-    0 2px 6px rgba(15, 23, 42, 0.03);
+    0 10px 28px rgba(150, 222, 216, 0.14),
+    0 2px 6px rgba(20, 25, 31, 0.03);
   display: flex;
   flex-direction: column;
   min-width: 0;

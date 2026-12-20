@@ -14,27 +14,28 @@
    ========================================================================== */
 
 :root {
-  /* Core Brand & Surfaces — True Cyan (190-195deg) + Slight Warm Yellow */
+  /* Core Brand & Surfaces — Exact Pixel-Sampled Dribbble Palette */
   --us-color-white: #ffffff;
-  --us-color-bg: #f4fcfe;
+  --us-color-bg: #fafdf5;
   --us-color-surface: #ffffff;
-  --us-color-surface-subtle: #ecfeff;
-  --us-color-civic-teal: #0891b2;
-  --us-color-deep-teal: #0e7490;
-  --us-color-cyan-bright: #06b6d4;
-  --us-color-soft-mint: #ecfeff;
-  --us-color-mint-accent: #cffafe;
-  --us-color-soft-yellow: #fef9c3;
-  --us-color-yellow-accent: #fef08a;
-  --us-text-primary: #0f172a;
-  --us-text-secondary: #475569;
-  --us-text-muted: #94a3b8;
+  --us-color-surface-subtle: #f1fbf8;
+  --us-color-civic-teal: #3fb8ae;
+  --us-color-deep-teal: #23877f;
+  --us-color-cyan-bright: #7fd5ca;
+  --us-color-sky-badge: #86cdee;
+  --us-color-soft-mint: #e8faf6;
+  --us-color-mint-accent: #aeead2;
+  --us-color-soft-yellow: #f8ed99;
+  --us-color-yellow-accent: #f5ec9b;
+  --us-text-primary: #14191f;
+  --us-text-secondary: #53606c;
+  --us-text-muted: #8f9ba6;
   --us-text-inverse: #ffffff;
 
   /* Borders & Dividers */
-  --us-border: #d8f1f8;
-  --us-border-strong: #a5e3f2;
-  --us-border-teal: #67e8f9;
+  --us-border: #dcedea;
+  --us-border-strong: #bce0da;
+  --us-border-teal: #96ded8;
 
   /* Semantic Status Palette */
   --us-status-success-bg: #ecfdf5;
@@ -104,7 +105,7 @@
   --us-shadow-lg: 0 18px 38px rgba(17, 24, 39, 0.12), 0 4px 12px rgba(17, 24, 39, 0.05);
 
   /* Focus Ring */
-  --us-focus-ring: 0 0 0 3px rgba(6, 182, 212, 0.28);
+  --us-focus-ring: 0 0 0 3px rgba(127, 213, 202, 0.36);
 
   /* Layout & Z-Index */
   --us-container-max: 1280px;
@@ -120,14 +121,14 @@
   --us-transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Opt-in Civic Light surface scope for redesigned views (True Cyan + Slight Yellow Theme) */
+/* Opt-in Civic Light surface scope — Exact Dribbble Yellow (#F8ED99) Left -> Aqua-Cyan (#AEEBD2 / #96DED8) Right */
 .us-theme-light {
   background:
-    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(34, 211, 238, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 224, 71, 0.34) 0%, transparent 62%),
-    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(34, 211, 238, 0.22) 0%, transparent 64%),
-    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 224, 71, 0.3) 0%, transparent 62%),
-    #f9feff;
+    radial-gradient(ellipse 56% 42% at 6% 14%, rgba(248, 237, 153, 0.52) 0%, transparent 64%),
+    radial-gradient(ellipse 56% 42% at 94% 16%, rgba(174, 235, 210, 0.46) 0%, transparent 64%),
+    radial-gradient(ellipse 54% 40% at 8% 84%, rgba(245, 236, 155, 0.44) 0%, transparent 64%),
+    radial-gradient(ellipse 56% 42% at 92% 86%, rgba(150, 222, 216, 0.44) 0%, transparent 64%),
+    #fcfef9;
   background-attachment: fixed;
   color: var(--us-text-primary);
   font-family: var(--us-font-sans);
