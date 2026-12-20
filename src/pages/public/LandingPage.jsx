@@ -267,7 +267,7 @@ export function LandingPage() {
       </div>
 
       {/* 3. Asymmetric "About UrbaSight" Architectural Showcase */}
-      <section className="us-section us-section--white us-about-section">
+      <section className="us-section us-about-section">
         <PageContainer>
           <div className="us-about-showcase">
             <div className="us-about-media">
@@ -412,7 +412,7 @@ export function LandingPage() {
       </section>
 
       {/* 5. Editorial Split Section ("Find out more about monitoring public infrastructure") */}
-      <section id="how-it-works" className="us-section us-section--white">
+      <section id="how-it-works" className="us-section us-landing-soft-band">
         <PageContainer>
           <div className="us-centered-header">
             <div className="us-section__eyebrow">Oversight &amp; Intelligence</div>

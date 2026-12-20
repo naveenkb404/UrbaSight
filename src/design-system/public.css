@@ -194,26 +194,32 @@
   cursor: pointer;
 }
 
-/* --- Landing Page Ambient Cyan + Slight Warm Yellow Canvas (Dribbble Palette) --- */
+/* --- Landing Page Seamless Cyan + Slight Warm Yellow Canvas (Dribbble Palette) --- */
 .us-landing {
   background:
-    radial-gradient(circle at 12% 38%, rgba(165, 243, 252, 0.24) 0%, transparent 42%),
-    radial-gradient(circle at 90% 56%, rgba(254, 249, 195, 0.42) 0%, transparent 44%),
-    radial-gradient(circle at 14% 84%, rgba(153, 246, 228, 0.22) 0%, transparent 40%),
-    #ffffff;
+    radial-gradient(ellipse 58% 42% at 8% 22%, rgba(94, 234, 212, 0.36) 0%, transparent 64%),
+    radial-gradient(ellipse 55% 42% at 92% 24%, rgba(253, 234, 138, 0.56) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 38% at 88% 54%, rgba(94, 234, 212, 0.34) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 38% at 12% 62%, rgba(253, 234, 138, 0.48) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 40% at 82% 88%, rgba(94, 234, 212, 0.36) 0%, transparent 64%),
+    radial-gradient(ellipse 50% 35% at 18% 92%, rgba(253, 234, 138, 0.44) 0%, transparent 62%),
+    #fcfffe;
 }
 
 .us-landing .us-section__eyebrow {
-  color: #14a89e;
+  color: #0fa39a;
 }
 
-/* --- Dedicated Relative Hero Stage (No Clipping of Floating Search Card) --- */
+.us-landing-soft-band {
+  background: rgba(255, 255, 255, 0.55);
+  border-top: 1px solid rgba(153, 246, 228, 0.5);
+  border-bottom: 1px solid rgba(153, 246, 228, 0.5);
+}
+
+/* --- Dedicated Relative Hero Stage (Seamless Transition Into Cyan + Yellow Canvas) --- */
 .us-hero-stage {
   position: relative;
-  background:
-    radial-gradient(circle at 86% 100%, rgba(254, 249, 195, 0.48) 0%, transparent 48%),
-    radial-gradient(circle at 12% 96%, rgba(165, 243, 252, 0.34) 0%, transparent 46%),
-    #ffffff;
+  background: transparent;
   padding-bottom: 48px;
 }
 
@@ -241,10 +247,10 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 78% 18%, rgba(254, 240, 138, 0.18) 0%, transparent 46%),
-    radial-gradient(circle at 92% 82%, rgba(45, 212, 191, 0.14) 0%, transparent 42%),
-    linear-gradient(95deg, rgba(24, 24, 27, 0.82) 0%, rgba(28, 25, 23, 0.56) 52%, rgba(28, 25, 23, 0.24) 100%),
-    linear-gradient(180deg, rgba(24, 24, 27, 0.42) 0%, rgba(24, 24, 27, 0.08) 48%, rgba(20, 32, 36, 0.5) 100%);
+    radial-gradient(circle at 80% 16%, rgba(254, 240, 138, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 14% 88%, rgba(45, 212, 191, 0.24) 0%, transparent 44%),
+    linear-gradient(95deg, rgba(24, 24, 27, 0.8) 0%, rgba(28, 25, 23, 0.52) 52%, rgba(28, 25, 23, 0.2) 100%),
+    linear-gradient(180deg, rgba(24, 24, 27, 0.38) 0%, rgba(24, 24, 27, 0.06) 48%, rgba(19, 44, 46, 0.46) 100%);
 }
 
 .us-hero-fullbleed__content {
@@ -334,12 +340,13 @@
   display: flex;
   align-items: center;
   background: #ffffff;
-  border: 1px solid rgba(153, 246, 228, 0.72);
+  border: 1px solid rgba(67, 207, 196, 0.48);
   border-radius: 16px;
   padding: 14px 16px 14px 22px;
   box-shadow:
-    0 22px 54px rgba(45, 212, 191, 0.15),
-    0 8px 22px rgba(15, 23, 42, 0.06);
+    0 24px 58px rgba(45, 212, 191, 0.22),
+    0 10px 26px rgba(250, 204, 21, 0.12),
+    0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
 .us-float-search-field {
@@ -445,10 +452,7 @@
 .us-about-section {
   border-top: none;
   padding-top: 24px;
-  background:
-    radial-gradient(circle at 8% 72%, rgba(165, 243, 252, 0.24) 0%, transparent 42%),
-    radial-gradient(circle at 92% 78%, rgba(254, 249, 195, 0.45) 0%, transparent 45%),
-    #ffffff;
+  background: transparent;
 }
 
 .us-about-showcase {
@@ -535,8 +539,8 @@
   gap: 12px;
   padding: 16px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 56%, #fefce8 100%);
-  border: 1px solid #ccfbf1;
+  background: linear-gradient(135deg, rgba(204, 251, 241, 0.65) 0%, rgba(255, 255, 255, 0.92) 52%, rgba(254, 249, 195, 0.72) 100%);
+  border: 1px solid rgba(94, 234, 212, 0.65);
 }
 
 .us-about-metric__value {
@@ -734,14 +738,14 @@
 
 /* --- Signature Cyan + Slight Warm Yellow Rounded Gradient Banner (Bottom CTA) --- */
 .us-mint-cta-card {
-  background: linear-gradient(135deg, #a7f3eb 0%, #cffafe 48%, #fef9c3 100%);
-  border: 1px solid #99f6e4;
+  background: linear-gradient(135deg, #7bece2 0%, #bef7ee 48%, #fcf0a6 100%);
+  border: 1px solid rgba(67, 207, 196, 0.55);
   border-radius: 26px;
   padding: 56px 32px;
   text-align: center;
   box-shadow:
-    0 20px 50px rgba(45, 212, 191, 0.14),
-    0 6px 18px rgba(250, 204, 21, 0.08);
+    0 24px 56px rgba(45, 212, 191, 0.22),
+    0 10px 26px rgba(250, 204, 21, 0.14);
 }
 
 .us-mint-cta-card__title {
