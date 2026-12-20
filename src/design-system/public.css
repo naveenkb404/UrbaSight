@@ -5,7 +5,13 @@
 
 .us-theme-light {
   min-height: 100vh;
-  background-color: var(--us-color-bg);
+  background:
+    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(94, 234, 212, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 234, 138, 0.42) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(94, 234, 212, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 234, 138, 0.36) 0%, transparent 62%),
+    #fbfefd;
+  background-attachment: fixed;
   color: var(--us-text-primary);
   font-family: var(--us-font-sans);
   line-height: 1.6;
@@ -22,9 +28,9 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--us-border);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(153, 246, 228, 0.65);
   transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
 }
 
@@ -197,12 +203,12 @@
 /* --- Landing Page Seamless Cyan + Slight Warm Yellow Canvas (Dribbble Palette) --- */
 .us-landing {
   background:
-    radial-gradient(ellipse 58% 42% at 8% 22%, rgba(94, 234, 212, 0.36) 0%, transparent 64%),
-    radial-gradient(ellipse 55% 42% at 92% 24%, rgba(253, 234, 138, 0.56) 0%, transparent 64%),
-    radial-gradient(ellipse 52% 38% at 88% 54%, rgba(94, 234, 212, 0.34) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 38% at 12% 62%, rgba(253, 234, 138, 0.48) 0%, transparent 62%),
-    radial-gradient(ellipse 60% 40% at 82% 88%, rgba(94, 234, 212, 0.36) 0%, transparent 64%),
-    radial-gradient(ellipse 50% 35% at 18% 92%, rgba(253, 234, 138, 0.44) 0%, transparent 62%),
+    radial-gradient(ellipse 62% 44% at 6% 20%, rgba(76, 228, 216, 0.42) 0%, transparent 64%),
+    radial-gradient(ellipse 60% 44% at 94% 22%, rgba(253, 230, 120, 0.62) 0%, transparent 64%),
+    radial-gradient(ellipse 54% 40% at 88% 54%, rgba(76, 228, 216, 0.36) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 40% at 10% 62%, rgba(253, 230, 120, 0.52) 0%, transparent 62%),
+    radial-gradient(ellipse 62% 42% at 84% 88%, rgba(76, 228, 216, 0.4) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 36% at 16% 92%, rgba(253, 230, 120, 0.48) 0%, transparent 62%),
     #fcfffe;
 }
 
@@ -239,18 +245,19 @@
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center 42%;
+  background-position: center 45%;
   transform: scale(1.02);
+  filter: brightness(1.06) saturate(1.08);
 }
 
 .us-hero-fullbleed__scrim {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 80% 16%, rgba(254, 240, 138, 0.28) 0%, transparent 48%),
-    radial-gradient(circle at 14% 88%, rgba(45, 212, 191, 0.24) 0%, transparent 44%),
-    linear-gradient(95deg, rgba(24, 24, 27, 0.8) 0%, rgba(28, 25, 23, 0.52) 52%, rgba(28, 25, 23, 0.2) 100%),
-    linear-gradient(180deg, rgba(24, 24, 27, 0.38) 0%, rgba(24, 24, 27, 0.06) 48%, rgba(19, 44, 46, 0.46) 100%);
+    radial-gradient(circle at 78% 16%, rgba(254, 240, 138, 0.44) 0%, transparent 52%),
+    radial-gradient(circle at 86% 88%, rgba(67, 207, 196, 0.3) 0%, transparent 46%),
+    linear-gradient(96deg, rgba(36, 30, 24, 0.72) 0%, rgba(44, 37, 30, 0.44) 48%, rgba(44, 37, 30, 0.1) 100%),
+    linear-gradient(180deg, rgba(36, 30, 24, 0.34) 0%, rgba(36, 30, 24, 0.04) 46%, rgba(22, 48, 48, 0.38) 100%);
 }
 
 .us-hero-fullbleed__content {
@@ -1129,8 +1136,9 @@
 
 /* --- Public Footer --- */
 .us-pub-footer {
-  background: #ffffff;
-  border-top: 1px solid var(--us-border);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(153, 246, 228, 0.65);
   padding: 40px 0;
   margin-top: 48px;
 }
@@ -1151,8 +1159,9 @@
 }
 
 .us-citizen-sidebar {
-  background: #ffffff;
-  border-right: 1px solid var(--us-border);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(153, 246, 228, 0.65);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;

@@ -34,7 +34,7 @@ import {
 } from '../../utils/formatters';
 
 const HERO_INFRASTRUCTURE_IMAGE =
-  'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1800&q=85';
+  'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1800&q=85';
 
 const ABOUT_CIVIC_IMAGE =
   'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85';

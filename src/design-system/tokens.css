@@ -14,26 +14,27 @@
    ========================================================================== */
 
 :root {
-  /* Core Brand & Surfaces */
+  /* Core Brand & Surfaces — Fresh Cyan + Slight Warm Yellow Civic Light */
   --us-color-white: #ffffff;
-  --us-color-bg: #f8fafc;
+  --us-color-bg: #f6fbfa;
   --us-color-surface: #ffffff;
-  --us-color-surface-subtle: #f1f5f9;
-  --us-color-civic-teal: #0d9488;
-  --us-color-deep-teal: #0f766e;
-  --us-color-soft-mint: #ecfdf5;
-  --us-color-mint-accent: #ccfbf1;
-
-  /* Text Hierarchy (WCAG AA compliant on #FFFFFF and #F8FAFC) */
+  --us-color-surface-subtle: #effaf7;
+  --us-color-civic-teal: #10b2a7;
+  --us-color-deep-teal: #0b8a82;
+  --us-color-cyan-bright: #34cfc4;
+  --us-color-soft-mint: #e6fcf9;
+  --us-color-mint-accent: #b8f5ec;
+  --us-color-soft-yellow: #fef9c3;
+  --us-color-yellow-accent: #fde68a;
   --us-text-primary: #111827;
-  --us-text-secondary: #64748b;
-  --us-text-muted: #94a3b8;
+  --us-text-secondary: #526377;
+  --us-text-muted: #8b9bb0;
   --us-text-inverse: #ffffff;
 
   /* Borders & Dividers */
-  --us-border: #e5e7eb;
-  --us-border-strong: #cbd5e1;
-  --us-border-teal: #99f6e4;
+  --us-border: #d9eee9;
+  --us-border-strong: #b8ded6;
+  --us-border-teal: #83e6da;
 
   /* Semantic Status Palette */
   --us-status-success-bg: #ecfdf5;
@@ -119,9 +120,15 @@
   --us-transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Opt-in Civic Light surface scope for redesigned views (Stage B+) */
+/* Opt-in Civic Light surface scope for redesigned views (Stage B+ / Cyan + Soft Yellow Theme) */
 .us-theme-light {
-  background-color: var(--us-color-bg);
+  background:
+    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(94, 234, 212, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 234, 138, 0.42) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(94, 234, 212, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 234, 138, 0.36) 0%, transparent 62%),
+    #fbfefd;
+  background-attachment: fixed;
   color: var(--us-text-primary);
   font-family: var(--us-font-sans);
   line-height: var(--us-leading-normal);
