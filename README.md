@@ -8,7 +8,7 @@ UrbaSight is a React + Vite frontend application for multi-audience public infra
 
 All 10 phases of the UrbaSight roadmap are implemented and verified:
 
-* **Frontend (`src/`):** React 19 + Vite 8 + Lucide React with route-level `React.lazy` code splitting (`282.29 kB` entry JS / `87.49 kB` gzip, `oxlint` 0 warnings/0 errors) integrated with all `/api/v1/*` APIs.
+* **Frontend (`frontend/`):** React 19 + Vite 8 + React Router with route-level `React.lazy` code splitting and zero-dependency SVG icons (`oxlint` 0 warnings/0 errors) integrated with all `/api/v1/*` APIs.
 * **Backend (`backend/`):** FastAPI + SQLAlchemy 2.0 + Psycopg 3 + PostgreSQL 17.6 + PostGIS 3.7.0 + Alembic (`0007_risk_fusion_explain_audit`) unifying **ProjectPulse AI**, **FairCost AI**, **GeoTemporal AI**, **VisionVerify AI**, **NetworkGuard AI**, **TerraVerify AI**, **Risk Fusion Engine**, and **ExplainAudit AI** behind server-enforced RBAC, security headers, auth rate limiting, and production fail-fast configuration validation.
 * **Operational & SIH Guides:**
   * [`SIH_DEMO_GUIDE.md`](SIH_DEMO_GUIDE.md) — 12 synthetic demo scenarios, `seed-demo`/`clean-demo` CLI, and 14-step presentation script
@@ -68,13 +68,14 @@ src/
 ## Getting Started
 
 ```bash
+cd frontend
 npm install
 npm run dev
 ```
 
-## Available Scripts
+## Available Scripts (from `frontend/`)
 
-* `npm run dev` — Start the Vite development server
-* `npm run build` — Build production bundle to `dist/`
-* `npm run lint` — Run `oxlint` across the codebase
+* `npm run dev` — Start the Vite development server (`http://localhost:5173`)
+* `npm run build` — Build production bundle to `frontend/dist/`
+* `npm run lint` — Run `oxlint` across `frontend/src/`
 * `npm run preview` — Preview the production build locally
