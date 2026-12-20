@@ -187,13 +187,19 @@ def test_demo_seed_idempotency_production_guard_and_safe_cleanup(monkeypatch):
         assert res2["created_evidence"] == 0
         assert res2["reviews_created"] == 0
 
-        # Verify expected flagship classifications via live FastAPI client
-        admin_user = db.execute(
-            text("SELECT id, role FROM users WHERE role = 'admin' AND is_active = true ORDER BY id LIMIT 1")
-        ).fetchone()
-        assert admin_user is not None
+        # Verify expected flagship classifications via live FastAPI client using an isolated test admin
+        # (Permanent admin id=1 now enforces mandatory Stage D TOTP MFA)
+        demo_test_admin = user_repository.create_user(
+            db,
+            full_name="E2E Demo Verifier Admin",
+            email=TEST_EMAILS[0],
+            hashed_password=hash_password("DemoVerify123!"),
+            role=UserRole.ADMIN,
+            is_active=True,
+            is_verified=True,
+        )
         admin_hdr = {
-            "Authorization": f"Bearer {create_access_token(subject=admin_user[0], role=admin_user[1])}"
+            "Authorization": f"Bearer {create_access_token(subject=demo_test_admin.id, role=demo_test_admin.role)}"
         }
         client = TestClient(app)
 

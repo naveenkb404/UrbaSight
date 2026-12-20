@@ -1,3 +1,17 @@
+from app.models.citizen import CitizenPreference, CitizenSavedProject
+from app.models.officer_auth import (
+    AdminInvitation,
+    AdminInvitationStatus,
+    MFARecoveryCode,
+    OfficerApplication,
+    OfficerApplicationReview,
+    OfficerApplicationStatus,
+    OfficerDocumentType,
+    OfficerVerificationDocument,
+    SecurityAuditLog,
+    UserMFA,
+    UserSession,
+)
 from app.models.evidence import (
     EvidenceAnalysis,
     EvidenceFinding,
@@ -27,4 +41,6 @@ __all__ = [
     "RiskAssessmentSignal",
     "RiskSignalCorrelation",
     "AuditReview",
+    "CitizenPreference",
+    "CitizenSavedProject",
 ]

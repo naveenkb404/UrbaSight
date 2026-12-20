@@ -3,19 +3,24 @@ from typing import Dict, List, Optional, Tuple
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from app.core.project_auth import apply_official_project_scope
 from app.models.project import Project
+from app.models.user import User
 
 
 def fetch_active_projects(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     state: Optional[str] = None,
     district: Optional[str] = None,
     category: Optional[str] = None,
     limit: int = 500,
 ) -> List[Project]:
-    """Fetch active (non-archived) projects with optional regional/category filters."""
+    """Fetch active (non-archived) projects with optional regional/category and jurisdiction filters."""
     stmt = select(Project).where(Project.is_archived.is_(False))
+    if current_user is not None:
+        stmt = apply_official_project_scope(stmt, current_user, enforce_unscoped_ownership=False)
     if state and state.strip():
         stmt = stmt.where(Project.state.ilike(f"%{state.strip()}%"))
     if district and district.strip():

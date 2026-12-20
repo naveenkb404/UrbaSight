@@ -28,12 +28,13 @@ def get_pulse_summary(
     district: Optional[str] = Query(default=None, max_length=100),
     category: Optional[str] = Query(default=None, max_length=120),
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> ProjectPulseSummaryResponse:
     """Return portfolio-wide deterministic progress and timeline intelligence."""
     return project_pulse_service.get_project_pulse_summary(
         db,
+        current_user=current_user,
         search=search,
         state=state,
         district=district,
@@ -50,13 +51,14 @@ def get_pulse_summary(
 def get_project_pulse(
     project_id: int,
     as_of_date: Optional[date] = Query(default=None),
-    _current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
+    current_user: User = Depends(require_role(UserRole.ADMIN, UserRole.OFFICIAL)),
     db: Session = Depends(get_db),
 ) -> ProjectPulseAnalysisResponse:
     """Return detailed explainable timeline and progress risk analysis for a project."""
     return project_pulse_service.get_project_pulse_for_id(
         db,
         project_id=project_id,
+        current_user=current_user,
         reference_date=as_of_date,
     )
 

@@ -1,0 +1,136 @@
+/* ==========================================================================
+   UrbaSight Design System — Civic Light Architecture Tokens (Stage A)
+   Primary Palette:
+     White:          #FFFFFF
+     Background:     #F8FAFC
+     Civic Teal:     #0D9488
+     Deep Teal:      #0F766E
+     Soft Mint:      #ECFDF5
+     Mint Accent:    #CCFBF1
+     Primary Text:   #111827
+     Secondary Text: #64748B
+     Borders:        #E5E7EB
+   Typography: Plus Jakarta Sans, Inter fallback, JetBrains Mono (telemetry)
+   ========================================================================== */
+
+:root {
+  /* Core Brand & Surfaces — Fresh Cyan + Slight Warm Yellow Civic Light */
+  --us-color-white: #ffffff;
+  --us-color-bg: #f6fbfa;
+  --us-color-surface: #ffffff;
+  --us-color-surface-subtle: #effaf7;
+  --us-color-civic-teal: #10b2a7;
+  --us-color-deep-teal: #0b8a82;
+  --us-color-cyan-bright: #34cfc4;
+  --us-color-soft-mint: #e6fcf9;
+  --us-color-mint-accent: #b8f5ec;
+  --us-color-soft-yellow: #fef9c3;
+  --us-color-yellow-accent: #fde68a;
+  --us-text-primary: #111827;
+  --us-text-secondary: #526377;
+  --us-text-muted: #8b9bb0;
+  --us-text-inverse: #ffffff;
+
+  /* Borders & Dividers */
+  --us-border: #d9eee9;
+  --us-border-strong: #b8ded6;
+  --us-border-teal: #83e6da;
+
+  /* Semantic Status Palette */
+  --us-status-success-bg: #ecfdf5;
+  --us-status-success-text: #065f46;
+  --us-status-success-border: #a7f3d0;
+  --us-status-success-dot: #10b981;
+
+  --us-status-warning-bg: #fffbeb;
+  --us-status-warning-text: #92400e;
+  --us-status-warning-border: #fde68a;
+  --us-status-warning-dot: #f59e0b;
+
+  --us-status-danger-bg: #fef2f2;
+  --us-status-danger-text: #991b1b;
+  --us-status-danger-border: #fecaca;
+  --us-status-danger-dot: #ef4444;
+
+  --us-status-info-bg: #f0fdfa;
+  --us-status-info-text: #115e59;
+  --us-status-info-border: #99f6e4;
+  --us-status-info-dot: #0d9488;
+
+  --us-status-neutral-bg: #f1f5f9;
+  --us-status-neutral-text: #334155;
+  --us-status-neutral-border: #cbd5e1;
+  --us-status-neutral-dot: #64748b;
+
+  /* Typography */
+  --us-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --us-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --us-text-xs: 0.75rem;     /* 12px */
+  --us-text-sm: 0.875rem;    /* 14px */
+  --us-text-base: 1rem;      /* 16px */
+  --us-text-lg: 1.125rem;    /* 18px */
+  --us-text-xl: 1.25rem;     /* 20px */
+  --us-text-2xl: 1.5rem;     /* 24px */
+  --us-text-3xl: 1.875rem;   /* 30px */
+  --us-text-4xl: 2.25rem;    /* 36px */
+
+  --us-leading-tight: 1.2;
+  --us-leading-snug: 1.35;
+  --us-leading-normal: 1.55;
+
+  /* Spacing Scale (4px grid) */
+  --us-space-1: 0.25rem;  /* 4px */
+  --us-space-2: 0.5rem;   /* 8px */
+  --us-space-3: 0.75rem;  /* 12px */
+  --us-space-4: 1rem;     /* 16px */
+  --us-space-5: 1.25rem;  /* 20px */
+  --us-space-6: 1.5rem;   /* 24px */
+  --us-space-8: 2rem;     /* 32px */
+  --us-space-10: 2.5rem;  /* 40px */
+  --us-space-12: 3rem;    /* 48px */
+
+  /* Restrained Border Radii */
+  --us-radius-sm: 6px;
+  --us-radius-md: 10px;
+  --us-radius-lg: 14px;
+  --us-radius-xl: 18px;
+  --us-radius-full: 9999px;
+
+  /* Subtle Architectural Shadows */
+  --us-shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --us-shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
+  --us-shadow-md: 0 8px 20px rgba(17, 24, 39, 0.07), 0 2px 6px rgba(17, 24, 39, 0.04);
+  --us-shadow-lg: 0 18px 38px rgba(17, 24, 39, 0.12), 0 4px 12px rgba(17, 24, 39, 0.05);
+
+  /* Focus Ring */
+  --us-focus-ring: 0 0 0 3px rgba(13, 148, 136, 0.25);
+
+  /* Layout & Z-Index */
+  --us-container-max: 1280px;
+  --us-sidebar-width: 256px;
+  --us-header-height: 68px;
+  --us-z-header: 30;
+  --us-z-drawer: 50;
+  --us-z-dialog: 60;
+  --us-z-tooltip: 70;
+
+  /* Motion */
+  --us-transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --us-transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Opt-in Civic Light surface scope for redesigned views (Stage B+ / Cyan + Soft Yellow Theme) */
+.us-theme-light {
+  background:
+    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(94, 234, 212, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 234, 138, 0.42) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(94, 234, 212, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 234, 138, 0.36) 0%, transparent 62%),
+    #fbfefd;
+  background-attachment: fixed;
+  color: var(--us-text-primary);
+  font-family: var(--us-font-sans);
+  line-height: var(--us-leading-normal);
+  min-height: 100vh;
+}

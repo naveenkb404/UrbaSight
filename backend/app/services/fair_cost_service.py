@@ -8,7 +8,12 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.project_auth import (
+    ensure_official_project_access,
+    resolve_official_geo_filters,
+)
 from app.models.project import Project
+from app.models.user import User
 from app.repositories import project_repository
 from app.schemas.fair_cost import (
     CategoryBenchmarkSummary,
@@ -399,13 +404,25 @@ def analyze_project(
     )
 
 
-def get_fair_cost_for_id(db: Session, *, project_id: int) -> FairCostAnalysisResponse:
+def get_fair_cost_for_id(
+    db: Session,
+    *,
+    project_id: int,
+    current_user: Optional[User] = None,
+) -> FairCostAnalysisResponse:
     """Fetch project and active category peers from PostgreSQL and analyze cost."""
     project = project_repository.get_by_id(db, project_id)
     if project is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found.",
+        )
+    if current_user is not None:
+        ensure_official_project_access(
+            db,
+            project=project,
+            current_user=current_user,
+            enforce_unscoped_ownership=False,
         )
     peers = _get_category_peers(db, project.project_category)
     return analyze_project(project, category_peers=peers)
@@ -441,22 +458,29 @@ def get_public_fair_cost_for_id(db: Session, *, project_id: int) -> PublicFairCo
 def get_fair_cost_summary(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     search: Optional[str] = None,
     state: Optional[str] = None,
     district: Optional[str] = None,
     category: Optional[str] = None,
 ) -> FairCostSummaryResponse:
     """Evaluate active projects in PostgreSQL and return portfolio FairCost summary."""
-    projects, _total = project_repository.list_projects(
-        db,
-        search=search,
-        state=state,
-        district=district,
-        category=category,
-        include_archived=False,
-        page=1,
-        page_size=200,
+    eff_state, eff_district, force_empty = resolve_official_geo_filters(
+        current_user, state=state, district=district
     )
+    if force_empty:
+        projects = []
+    else:
+        projects, _total = project_repository.list_projects(
+            db,
+            search=search,
+            state=eff_state,
+            district=eff_district,
+            category=category,
+            include_archived=False,
+            page=1,
+            page_size=200,
+        )
 
     # Fetch active projects by category once per distinct category for peer benchmarks
     peers_by_cat: Dict[str, List[Project]] = {}

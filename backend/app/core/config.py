@@ -35,10 +35,29 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     EVIDENCE_STORAGE_DIR: str = str(BACKEND_DIR / "storage" / "evidence")
+    OFFICER_DOC_STORAGE_DIR: str = str(BACKEND_DIR / "storage" / "officer_documents")
     MAX_EVIDENCE_UPLOAD_BYTES: int = 10 * 1024 * 1024  # 10 MB
+    MAX_OFFICER_DOC_UPLOAD_BYTES: int = 5 * 1024 * 1024  # 5 MB
+
+    MFA_ENCRYPTION_KEY: Optional[str] = None
+    MFA_CHALLENGE_EXPIRE_MINUTES: int = 5
+    MFA_SETUP_EXPIRE_MINUTES: int = 15
+    STEP_UP_WINDOW_MINUTES: int = 10
+    ADMIN_INVITATION_EXPIRE_HOURS: int = 24
+    FRONTEND_BASE_URL: str = "http://localhost:5173"
+    COOKIE_SECURE: bool = False
+    COOKIE_SAMESITE: str = "lax"
+
+    SMTP_HOST: Optional[str] = None
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = None
+    SMTP_FROM_EMAIL: Optional[str] = None
+    SMTP_USE_TLS: bool = True
 
     RATE_LIMIT_ENABLED: bool = True
     AUTH_RATE_LIMIT_PER_MINUTE: int = 120
+    MFA_RATE_LIMIT_PER_MINUTE: int = 20
 
     @field_validator("DATABASE_URL")
     @classmethod
@@ -73,6 +92,10 @@ class Settings(BaseSettings):
         origins = self.cors_origins_list
         if not origins or "*" in origins:
             raise ValueError("CORS_ORIGINS must specify explicit allowed origins (never '*') in production.")
+        if self.MFA_ENCRYPTION_KEY and any(
+            marker in self.MFA_ENCRYPTION_KEY.strip().lower() for marker in _UNSAFE_SECRET_MARKERS
+        ):
+            raise ValueError("MFA_ENCRYPTION_KEY appears to be a placeholder value; configure a strong Fernet key.")
 
 
 settings = Settings()

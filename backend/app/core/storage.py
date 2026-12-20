@@ -53,3 +53,17 @@ class LocalEvidenceStorage:
 
 def get_evidence_storage() -> LocalEvidenceStorage:
     return LocalEvidenceStorage()
+
+
+class LocalOfficerDocumentStorage(LocalEvidenceStorage):
+    """Dedicated private storage namespace for government officer verification documents.
+
+    Strictly separated from public frontend assets and project evidence storage.
+    """
+
+    def __init__(self, base_dir: str | Path | None = None) -> None:
+        super().__init__(base_dir or settings.OFFICER_DOC_STORAGE_DIR)
+
+
+def get_officer_document_storage() -> LocalOfficerDocumentStorage:
+    return LocalOfficerDocumentStorage()

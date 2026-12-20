@@ -2,11 +2,12 @@
 
 from typing import Dict, List, Optional, Tuple
 
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.project_auth import apply_official_project_scope
 from app.models.project import Project
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.repositories import geotemporal_repository
 
 
@@ -21,13 +22,7 @@ def fetch_authorized_active_projects(
 ) -> List[Project]:
     """Fetch active projects visible to the authenticated Admin or Official."""
     stmt = select(Project).where(Project.is_archived.is_(False))
-    if current_user.role == UserRole.OFFICIAL.value:
-        stmt = stmt.where(
-            or_(
-                Project.created_by_user_id.is_(None),
-                Project.created_by_user_id == current_user.id,
-            )
-        )
+    stmt = apply_official_project_scope(stmt, current_user, enforce_unscoped_ownership=True)
     if state and state.strip():
         stmt = stmt.where(Project.state.ilike(f"%{state.strip()}%"))
     if district and district.strip():

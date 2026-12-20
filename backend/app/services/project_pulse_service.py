@@ -6,7 +6,12 @@ from typing import Dict, List, Optional, Tuple
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.project_auth import (
+    ensure_official_project_access,
+    resolve_official_geo_filters,
+)
 from app.models.project import Project
+from app.models.user import User
 from app.repositories import project_repository
 from app.schemas.project_pulse import (
     HealthIndicator,
@@ -477,6 +482,7 @@ def get_project_pulse_for_id(
     db: Session,
     *,
     project_id: int,
+    current_user: Optional[User] = None,
     reference_date: Optional[date] = None,
 ) -> ProjectPulseAnalysisResponse:
     """Fetch a project from PostgreSQL and return full ProjectPulse analysis."""
@@ -485,6 +491,13 @@ def get_project_pulse_for_id(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found.",
+        )
+    if current_user is not None:
+        ensure_official_project_access(
+            db,
+            project=project,
+            current_user=current_user,
+            enforce_unscoped_ownership=False,
         )
     return analyze_project(project, reference_date=reference_date)
 
@@ -524,6 +537,7 @@ def get_public_project_pulse_for_id(
 def get_project_pulse_summary(
     db: Session,
     *,
+    current_user: Optional[User] = None,
     search: Optional[str] = None,
     state: Optional[str] = None,
     district: Optional[str] = None,
@@ -531,16 +545,22 @@ def get_project_pulse_summary(
     reference_date: Optional[date] = None,
 ) -> ProjectPulseSummaryResponse:
     """Evaluate active projects in PostgreSQL and aggregate portfolio pulse counts."""
-    projects, _total = project_repository.list_projects(
-        db,
-        search=search,
-        state=state,
-        district=district,
-        category=category,
-        include_archived=False,
-        page=1,
-        page_size=200,
+    eff_state, eff_district, force_empty = resolve_official_geo_filters(
+        current_user, state=state, district=district
     )
+    if force_empty:
+        projects = []
+    else:
+        projects, _total = project_repository.list_projects(
+            db,
+            search=search,
+            state=eff_state,
+            district=eff_district,
+            category=category,
+            include_archived=False,
+            page=1,
+            page_size=200,
+        )
     items = [analyze_project(p, reference_date=reference_date) for p in projects]
     now_utc = datetime.now(timezone.utc)
 
