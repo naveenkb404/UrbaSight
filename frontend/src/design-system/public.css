@@ -6,11 +6,11 @@
 .us-theme-light {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(94, 234, 212, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 234, 138, 0.42) 0%, transparent 62%),
-    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(94, 234, 212, 0.22) 0%, transparent 64%),
-    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 234, 138, 0.36) 0%, transparent 62%),
-    #fbfefd;
+    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(34, 211, 238, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 224, 71, 0.34) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(34, 211, 238, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 224, 71, 0.3) 0%, transparent 62%),
+    #f9feff;
   background-attachment: fixed;
   color: var(--us-text-primary);
   font-family: var(--us-font-sans);
@@ -30,7 +30,7 @@
   z-index: 40;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(153, 246, 228, 0.65);
+  border-bottom: 1px solid rgba(165, 243, 252, 0.85);
   transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
 }
 
@@ -200,26 +200,26 @@
   cursor: pointer;
 }
 
-/* --- Landing Page Seamless Cyan + Slight Warm Yellow Canvas (Dribbble Palette) --- */
+/* --- Landing Page Seamless True Cyan + Slight Warm Yellow Canvas (Zero Green) --- */
 .us-landing {
   background:
-    radial-gradient(ellipse 62% 44% at 6% 20%, rgba(76, 228, 216, 0.42) 0%, transparent 64%),
-    radial-gradient(ellipse 60% 44% at 94% 22%, rgba(253, 230, 120, 0.62) 0%, transparent 64%),
-    radial-gradient(ellipse 54% 40% at 88% 54%, rgba(76, 228, 216, 0.36) 0%, transparent 62%),
-    radial-gradient(ellipse 54% 40% at 10% 62%, rgba(253, 230, 120, 0.52) 0%, transparent 62%),
-    radial-gradient(ellipse 62% 42% at 84% 88%, rgba(76, 228, 216, 0.4) 0%, transparent 64%),
-    radial-gradient(ellipse 52% 36% at 16% 92%, rgba(253, 230, 120, 0.48) 0%, transparent 62%),
-    #fcfffe;
+    radial-gradient(ellipse 62% 44% at 6% 20%, rgba(34, 211, 238, 0.36) 0%, transparent 64%),
+    radial-gradient(ellipse 60% 44% at 94% 22%, rgba(253, 224, 71, 0.46) 0%, transparent 64%),
+    radial-gradient(ellipse 54% 40% at 88% 54%, rgba(34, 211, 238, 0.32) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 40% at 10% 62%, rgba(253, 224, 71, 0.4) 0%, transparent 62%),
+    radial-gradient(ellipse 62% 42% at 84% 88%, rgba(34, 211, 238, 0.34) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 36% at 16% 92%, rgba(253, 224, 71, 0.38) 0%, transparent 62%),
+    #f9feff;
 }
 
 .us-landing .us-section__eyebrow {
-  color: #0fa39a;
+  color: #0891b2;
 }
 
 .us-landing-soft-band {
-  background: rgba(255, 255, 255, 0.55);
-  border-top: 1px solid rgba(153, 246, 228, 0.5);
-  border-bottom: 1px solid rgba(153, 246, 228, 0.5);
+  background: rgba(255, 255, 255, 0.58);
+  border-top: 1px solid rgba(165, 243, 252, 0.7);
+  border-bottom: 1px solid rgba(165, 243, 252, 0.7);
 }
 
 /* --- Dedicated Relative Hero Stage (Seamless Transition Into Cyan + Yellow Canvas) --- */
@@ -254,10 +254,10 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 78% 16%, rgba(254, 240, 138, 0.44) 0%, transparent 52%),
-    radial-gradient(circle at 86% 88%, rgba(67, 207, 196, 0.3) 0%, transparent 46%),
-    linear-gradient(96deg, rgba(36, 30, 24, 0.72) 0%, rgba(44, 37, 30, 0.44) 48%, rgba(44, 37, 30, 0.1) 100%),
-    linear-gradient(180deg, rgba(36, 30, 24, 0.34) 0%, rgba(36, 30, 24, 0.04) 46%, rgba(22, 48, 48, 0.38) 100%);
+    radial-gradient(circle at 78% 16%, rgba(254, 240, 138, 0.46) 0%, transparent 52%),
+    radial-gradient(circle at 86% 88%, rgba(34, 211, 238, 0.3) 0%, transparent 46%),
+    linear-gradient(96deg, rgba(24, 24, 30, 0.72) 0%, rgba(32, 30, 28, 0.44) 48%, rgba(32, 30, 28, 0.1) 100%),
+    linear-gradient(180deg, rgba(24, 24, 30, 0.34) 0%, rgba(24, 24, 30, 0.04) 46%, rgba(12, 48, 62, 0.4) 100%);
 }
 
 .us-hero-fullbleed__content {
@@ -304,11 +304,11 @@
   gap: 8px;
   padding: 12px 22px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #12a89d 0%, #0d9488 100%);
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
   color: #ffffff !important;
   font-weight: 600;
   font-size: 0.92rem;
-  box-shadow: 0 10px 26px rgba(45, 212, 191, 0.34);
+  box-shadow: 0 10px 26px rgba(6, 182, 212, 0.38);
   transition: filter 0.16s ease, transform 0.16s ease;
 }
 
@@ -347,11 +347,11 @@
   display: flex;
   align-items: center;
   background: #ffffff;
-  border: 1px solid rgba(67, 207, 196, 0.48);
+  border: 1px solid rgba(103, 232, 249, 0.7);
   border-radius: 16px;
   padding: 14px 16px 14px 22px;
   box-shadow:
-    0 24px 58px rgba(45, 212, 191, 0.22),
+    0 24px 58px rgba(6, 182, 212, 0.2),
     0 10px 26px rgba(250, 204, 21, 0.12),
     0 4px 14px rgba(15, 23, 42, 0.06);
 }
@@ -393,7 +393,7 @@
 }
 
 .us-float-search-field__icon {
-  color: #2bc0b6;
+  color: #06b6d4;
   flex-shrink: 0;
 }
 
@@ -431,14 +431,14 @@
   margin-left: 8px;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #43cfc4 0%, #26b8ae 100%);
+  background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(45, 212, 191, 0.34);
+  box-shadow: 0 10px 24px rgba(6, 182, 212, 0.36);
   transition: filter 0.16s ease, transform 0.15s ease;
   flex-shrink: 0;
 }
@@ -493,16 +493,16 @@
   position: absolute;
   top: 22px;
   right: -18px;
-  background: linear-gradient(135deg, rgba(16, 163, 154, 0.95) 0%, rgba(13, 148, 136, 0.95) 100%);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.94) 0%, rgba(6, 182, 212, 0.95) 100%);
   color: #ffffff;
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 14px;
   padding: 14px 18px;
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 18px 38px rgba(45, 212, 191, 0.32);
+  box-shadow: 0 18px 38px rgba(6, 182, 212, 0.34);
   max-width: 270px;
 }
 
@@ -546,8 +546,8 @@
   gap: 12px;
   padding: 16px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(204, 251, 241, 0.65) 0%, rgba(255, 255, 255, 0.92) 52%, rgba(254, 249, 195, 0.72) 100%);
-  border: 1px solid rgba(94, 234, 212, 0.65);
+  background: linear-gradient(135deg, rgba(207, 250, 254, 0.72) 0%, rgba(255, 255, 255, 0.92) 52%, rgba(254, 240, 138, 0.55) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.7);
 }
 
 .us-about-metric__value {
@@ -604,9 +604,9 @@
   width: 58px;
   height: 58px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #ccfbf1 0%, #ecfeff 58%, #fef9c3 100%);
-  color: #0f766e;
-  border: 1px solid rgba(153, 246, 228, 0.65);
+  background: linear-gradient(135deg, #cffafe 0%, #ecfeff 58%, #fef08a 100%);
+  color: #0e7490;
+  border: 1px solid rgba(103, 232, 249, 0.75);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -618,7 +618,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #14a89e;
+  color: #0891b2;
   margin-bottom: 4px;
 }
 
@@ -693,7 +693,7 @@
 /* --- Stakeholder Role Cards --- */
 .us-role-card {
   background: #ffffff;
-  border: 1px solid rgba(204, 251, 241, 0.9);
+  border: 1px solid rgba(165, 243, 252, 0.85);
   border-radius: 16px;
   padding: 26px;
   display: flex;
@@ -701,7 +701,7 @@
   justify-content: space-between;
   gap: 20px;
   box-shadow:
-    0 12px 30px rgba(45, 212, 191, 0.07),
+    0 12px 30px rgba(6, 182, 212, 0.08),
     0 4px 12px rgba(15, 23, 42, 0.03);
 }
 
@@ -723,9 +723,9 @@
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #fef9c3 0%, #ccfbf1 100%);
-  border: 1px solid #99f6e4;
-  color: #0f766e;
+  background: linear-gradient(135deg, #fef08a 0%, #cffafe 100%);
+  border: 1px solid #67e8f9;
+  color: #0e7490;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -743,16 +743,16 @@
   color: var(--us-text-secondary);
 }
 
-/* --- Signature Cyan + Slight Warm Yellow Rounded Gradient Banner (Bottom CTA) --- */
+/* --- Signature True Cyan + Slight Warm Yellow Rounded Gradient Banner (Bottom CTA) --- */
 .us-mint-cta-card {
-  background: linear-gradient(135deg, #7bece2 0%, #bef7ee 48%, #fcf0a6 100%);
-  border: 1px solid rgba(67, 207, 196, 0.55);
+  background: linear-gradient(135deg, #67e8f9 0%, #cffafe 48%, #fef08a 100%);
+  border: 1px solid rgba(34, 211, 238, 0.55);
   border-radius: 26px;
   padding: 56px 32px;
   text-align: center;
   box-shadow:
-    0 24px 56px rgba(45, 212, 191, 0.22),
-    0 10px 26px rgba(250, 204, 21, 0.14);
+    0 24px 56px rgba(6, 182, 212, 0.22),
+    0 10px 26px rgba(250, 204, 21, 0.16);
 }
 
 .us-mint-cta-card__title {
@@ -765,7 +765,7 @@
 
 .us-mint-cta-card__subtitle {
   font-size: 0.96rem;
-  color: #115e59;
+  color: #155e75;
   max-width: 560px;
   margin: 0 auto 28px;
   line-height: 1.6;
@@ -1138,7 +1138,7 @@
 .us-pub-footer {
   background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(153, 246, 228, 0.65);
+  border-top: 1px solid rgba(165, 243, 252, 0.85);
   padding: 40px 0;
   margin-top: 48px;
 }
@@ -1161,7 +1161,7 @@
 .us-citizen-sidebar {
   background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(10px);
-  border-right: 1px solid rgba(153, 246, 228, 0.65);
+  border-right: 1px solid rgba(165, 243, 252, 0.85);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;

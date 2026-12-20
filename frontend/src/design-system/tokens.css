@@ -14,27 +14,27 @@
    ========================================================================== */
 
 :root {
-  /* Core Brand & Surfaces — Fresh Cyan + Slight Warm Yellow Civic Light */
+  /* Core Brand & Surfaces — True Cyan (190-195deg) + Slight Warm Yellow */
   --us-color-white: #ffffff;
-  --us-color-bg: #f6fbfa;
+  --us-color-bg: #f4fcfe;
   --us-color-surface: #ffffff;
-  --us-color-surface-subtle: #effaf7;
-  --us-color-civic-teal: #10b2a7;
-  --us-color-deep-teal: #0b8a82;
-  --us-color-cyan-bright: #34cfc4;
-  --us-color-soft-mint: #e6fcf9;
-  --us-color-mint-accent: #b8f5ec;
+  --us-color-surface-subtle: #ecfeff;
+  --us-color-civic-teal: #0891b2;
+  --us-color-deep-teal: #0e7490;
+  --us-color-cyan-bright: #06b6d4;
+  --us-color-soft-mint: #ecfeff;
+  --us-color-mint-accent: #cffafe;
   --us-color-soft-yellow: #fef9c3;
-  --us-color-yellow-accent: #fde68a;
-  --us-text-primary: #111827;
-  --us-text-secondary: #526377;
-  --us-text-muted: #8b9bb0;
+  --us-color-yellow-accent: #fef08a;
+  --us-text-primary: #0f172a;
+  --us-text-secondary: #475569;
+  --us-text-muted: #94a3b8;
   --us-text-inverse: #ffffff;
 
   /* Borders & Dividers */
-  --us-border: #d9eee9;
-  --us-border-strong: #b8ded6;
-  --us-border-teal: #83e6da;
+  --us-border: #d8f1f8;
+  --us-border-strong: #a5e3f2;
+  --us-border-teal: #67e8f9;
 
   /* Semantic Status Palette */
   --us-status-success-bg: #ecfdf5;
@@ -52,10 +52,10 @@
   --us-status-danger-border: #fecaca;
   --us-status-danger-dot: #ef4444;
 
-  --us-status-info-bg: #f0fdfa;
-  --us-status-info-text: #115e59;
-  --us-status-info-border: #99f6e4;
-  --us-status-info-dot: #0d9488;
+  --us-status-info-bg: #ecfeff;
+  --us-status-info-text: #155e75;
+  --us-status-info-border: #a5f3fc;
+  --us-status-info-dot: #06b6d4;
 
   --us-status-neutral-bg: #f1f5f9;
   --us-status-neutral-text: #334155;
@@ -104,7 +104,7 @@
   --us-shadow-lg: 0 18px 38px rgba(17, 24, 39, 0.12), 0 4px 12px rgba(17, 24, 39, 0.05);
 
   /* Focus Ring */
-  --us-focus-ring: 0 0 0 3px rgba(13, 148, 136, 0.25);
+  --us-focus-ring: 0 0 0 3px rgba(6, 182, 212, 0.28);
 
   /* Layout & Z-Index */
   --us-container-max: 1280px;
@@ -120,14 +120,14 @@
   --us-transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Opt-in Civic Light surface scope for redesigned views (Stage B+ / Cyan + Soft Yellow Theme) */
+/* Opt-in Civic Light surface scope for redesigned views (True Cyan + Slight Yellow Theme) */
 .us-theme-light {
   background:
-    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(94, 234, 212, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 234, 138, 0.42) 0%, transparent 62%),
-    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(94, 234, 212, 0.22) 0%, transparent 64%),
-    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 234, 138, 0.36) 0%, transparent 62%),
-    #fbfefd;
+    radial-gradient(ellipse 54% 40% at 6% 12%, rgba(34, 211, 238, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 38% at 94% 16%, rgba(253, 224, 71, 0.34) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 40% at 92% 84%, rgba(34, 211, 238, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 36% at 8% 88%, rgba(253, 224, 71, 0.3) 0%, transparent 62%),
+    #f9feff;
   background-attachment: fixed;
   color: var(--us-text-primary);
   font-family: var(--us-font-sans);
