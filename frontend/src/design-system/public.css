@@ -36,11 +36,23 @@
 
 .us-pub-header--overlay {
   position: fixed;
+  top: 0;
   left: 0;
   right: 0;
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.56) 0%, rgba(15, 23, 42, 0) 100%);
   backdrop-filter: none;
   border-bottom-color: transparent;
+}
+
+.us-pub-header--landing-scrolled {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(252, 254, 249, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(150, 222, 216, 0.6);
+  box-shadow: 0 8px 26px rgba(20, 25, 31, 0.06);
 }
 
 .us-pub-header--overlay .us-brand {
@@ -100,6 +112,19 @@
 .us-overlay-outline-btn:hover {
   background: rgba(255, 255, 255, 0.2);
   border-color: #ffffff;
+}
+
+.us-overlay-outline-btn--scrolled {
+  border-color: rgba(35, 135, 127, 0.45);
+  background: rgba(232, 250, 246, 0.65);
+  color: var(--us-text-primary);
+  backdrop-filter: none;
+}
+
+.us-overlay-outline-btn--scrolled:hover {
+  background: var(--us-color-mint-accent);
+  border-color: var(--us-color-deep-teal);
+  color: var(--us-text-primary);
 }
 
 .us-pub-header__inner {
