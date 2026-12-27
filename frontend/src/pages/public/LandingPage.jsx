@@ -33,8 +33,7 @@ import {
   COMMON_PROJECT_STATUSES,
 } from '../../utils/formatters';
 
-const HERO_INFRASTRUCTURE_IMAGE =
-  'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1800&q=85';
+import heroInfrastructureImage from '../../assets/hero-infrastructure.jpg';
 
 const ABOUT_CIVIC_IMAGE =
   'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85';
@@ -154,7 +153,7 @@ export function LandingPage() {
         <section className="us-hero-fullbleed">
           <div
             className="us-hero-fullbleed__bg"
-            style={{ backgroundImage: `url(${HERO_INFRASTRUCTURE_IMAGE})` }}
+            style={{ backgroundImage: `url(${heroInfrastructureImage})` }}
             aria-hidden="true"
           />
           <div className="us-hero-fullbleed__scrim" aria-hidden="true" />

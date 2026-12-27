@@ -61,7 +61,7 @@ export function FinancialComparisonBar({
           <strong style={{ fontFamily: 'var(--us-font-mono)' }}>{formatLakhs(sanctioned)}</strong>
         </div>
         <div style={{ height: '10px', borderRadius: '6px', background: 'var(--us-color-surface-subtle)', overflow: 'hidden' }}>
-          <div style={{ width: `${sanctionedPct}%`, height: '100%', background: '#0f766e' }} />
+          <div style={{ width: `${sanctionedPct}%`, height: '100%', background: 'linear-gradient(90deg, #23877f 0%, #3fb8ae 100%)' }} />
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export function FinancialComparisonBar({
             style={{
               width: `${expenditurePct}%`,
               height: '100%',
-              background: isOverrun ? '#dc2626' : '#0d9488',
+              background: isOverrun ? '#dc2626' : 'linear-gradient(90deg, #4bc4b8 0%, #86cdee 100%)',
             }}
           />
         </div>
@@ -153,7 +153,7 @@ export function ProgressVarianceBar({
           <strong style={{ fontFamily: 'var(--us-font-mono)' }}>{reported}%</strong>
         </div>
         <div style={{ height: '10px', borderRadius: '6px', background: 'var(--us-color-surface-subtle)', overflow: 'hidden' }}>
-          <div style={{ width: `${reported}%`, height: '100%', background: '#0d9488' }} />
+          <div style={{ width: `${reported}%`, height: '100%', background: 'linear-gradient(90deg, #4bc4b8 0%, #86cdee 100%)' }} />
         </div>
       </div>
 
@@ -211,7 +211,7 @@ export function RiskDimensionChart({ dimensions = [] }) {
           const isAvail = dim.available && dim.raw_score !== null && dim.raw_score !== undefined;
           const score = isAvail ? Math.min(100, Math.max(0, Number(dim.raw_score))) : 0;
           const barColor =
-            score >= 70 ? '#dc2626' : score >= 45 ? '#d97706' : '#0d9488';
+            score >= 70 ? '#dc2626' : score >= 45 ? '#d97706' : '#3fb8ae';
 
           return (
             <div key={dim.dimension}>
@@ -298,7 +298,7 @@ export function TemporalActivityChart({ buckets = [], granularity = 'monthly' })
         </strong>
         <div style={{ display: 'flex', gap: '10px', fontSize: '0.72rem', color: 'var(--us-text-secondary)', flexWrap: 'wrap' }}>
           <span>
-            <span style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '2px', background: '#0d9488', marginRight: '4px' }} />
+            <span style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '2px', background: '#3fb8ae', marginRight: '4px' }} />
             Started
           </span>
           <span>
@@ -341,7 +341,7 @@ export function TemporalActivityChart({ buckets = [], granularity = 'monthly' })
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: '98px' }}>
                   <div
                     title={`Started: ${b.started_count}`}
-                    style={{ width: '10px', height: `${Math.max(2, hStart)}px`, background: '#0d9488', borderRadius: '3px 3px 0 0' }}
+                    style={{ width: '10px', height: `${Math.max(2, hStart)}px`, background: 'linear-gradient(180deg, #7fd5ca 0%, #3fb8ae 100%)', borderRadius: '3px 3px 0 0' }}
                   />
                   <div
                     title={`Expected completion: ${b.expected_completion_count}`}

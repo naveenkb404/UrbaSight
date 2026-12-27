@@ -143,15 +143,17 @@ export function CitizenProfilePage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '820px' }}>
-      <div>
-        <div className="us-section__eyebrow">Citizen Account & Locality</div>
-        <h1 className="us-section__title" style={{ fontSize: '1.75rem' }}>
-          Locality Preferences & Profile
-        </h1>
-        <p className="us-section__subtitle" style={{ marginTop: '6px' }}>
-          Manually enter your preferred state, district, city, ward, or categories to tailor your
-          Citizen Dashboard and Project Alerts.
-        </p>
+      <div className="us-page-banner">
+        <div>
+          <div className="us-section__eyebrow">Citizen Account & Locality</div>
+          <h1 className="us-section__title" style={{ fontSize: '1.75rem' }}>
+            Locality Preferences & Profile
+          </h1>
+          <p className="us-section__subtitle" style={{ marginTop: '6px' }}>
+            Manually enter your preferred state, district, city, ward, or categories to tailor your
+            Citizen Dashboard and Project Alerts.
+          </p>
+        </div>
       </div>
 
       {/* Account Summary Card */}

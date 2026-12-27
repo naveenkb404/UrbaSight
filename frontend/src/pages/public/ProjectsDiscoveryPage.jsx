@@ -136,7 +136,7 @@ export function ProjectsDiscoveryPage() {
   return (
     <div style={{ padding: '40px 0 64px' }}>
       <PageContainer>
-        <div className="us-section__header" style={{ marginBottom: '24px' }}>
+        <div className="us-page-banner" style={{ marginBottom: '24px' }}>
           <div>
             <div className="us-section__eyebrow">Public Discovery Directory</div>
             <h1 className="us-section__title">Explore Public Infrastructure Projects</h1>

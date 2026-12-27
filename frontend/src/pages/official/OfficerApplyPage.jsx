@@ -223,14 +223,16 @@ export function OfficerApplyPage() {
   return (
     <div style={{ padding: '40px 0 64px' }}>
       <PageContainer style={{ maxWidth: '880px' }}>
-        <div style={{ marginBottom: '28px' }}>
-          <div className="us-section__eyebrow">Government Officer Verification</div>
-          <h1 className="us-section__title">Apply for Government Official Access</h1>
-          <p className="us-section__subtitle">
-            Authorized public infrastructure officers may submit official employment credentials
-            for human administrator review. Public citizens do not need an officer account to
-            explore projects.
-          </p>
+        <div className="us-page-banner" style={{ marginBottom: '28px' }}>
+          <div>
+            <div className="us-section__eyebrow">Government Officer Verification</div>
+            <h1 className="us-section__title">Apply for Government Official Access</h1>
+            <p className="us-section__subtitle">
+              Authorized public infrastructure officers may submit official employment credentials
+              for human administrator review. Public citizens do not need an officer account to
+              explore projects.
+            </p>
+          </div>
         </div>
 
         {/* Document handling notice */}

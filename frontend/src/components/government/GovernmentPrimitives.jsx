@@ -17,18 +17,10 @@ export function GovRiskBadge({ value, prefix = '' }) {
 
 export function GovPageHeader({ eyebrow, title, subtitle, actions = null }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        gap: '16px',
-        flexWrap: 'wrap',
-      }}
-    >
+    <div className="us-page-banner">
       <div style={{ minWidth: 0, flex: '1 1 320px' }}>
         {eyebrow && <div className="us-section__eyebrow">{eyebrow}</div>}
-        <h1 className="us-section__title" style={{ fontSize: '1.75rem' }}>
+        <h1 className="us-section__title" style={{ fontSize: 'clamp(1.35rem, 2.8vw, 1.8rem)' }}>
           {title}
         </h1>
         {subtitle && (
@@ -54,12 +46,13 @@ export function GovDisclaimerBanner({ text }) {
         display: 'flex',
         alignItems: 'flex-start',
         gap: '10px',
-        padding: '12px 14px',
-        borderRadius: '10px',
-        background: 'var(--us-color-soft-mint)',
-        border: '1px solid var(--us-color-mint-accent)',
+        padding: '13px 16px',
+        borderRadius: '12px',
+        background:
+          'linear-gradient(120deg, rgba(248, 237, 153, 0.28) 0%, rgba(232, 250, 246, 0.85) 100%)',
+        border: '1px solid rgba(150, 222, 216, 0.65)',
         fontSize: '0.8rem',
-        color: 'var(--us-color-deep-teal)',
+        color: '#215753',
         lineHeight: 1.5,
       }}
     >

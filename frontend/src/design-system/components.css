@@ -101,7 +101,7 @@
 }
 
 .us-nav__item--active {
-  background: var(--us-color-soft-mint);
+  background: linear-gradient(135deg, rgba(248, 237, 153, 0.28) 0%, rgba(174, 235, 210, 0.45) 100%);
   color: var(--us-color-deep-teal);
   border-color: var(--us-border-teal);
   font-weight: 600;
@@ -190,13 +190,13 @@
 }
 
 .us-btn--primary {
-  background: linear-gradient(135deg, #16b8ad 0%, #0e9990 100%);
+  background: linear-gradient(135deg, #4bc4b8 0%, #2f9f96 100%);
   color: var(--us-text-inverse);
-  box-shadow: 0 6px 18px rgba(16, 178, 167, 0.22);
+  box-shadow: 0 6px 18px rgba(127, 213, 202, 0.36);
 }
 
 .us-btn--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #10a399 0%, #0b837b 100%);
+  background: linear-gradient(135deg, #39b0a4 0%, #23877f 100%);
 }
 
 .us-btn--secondary {
@@ -212,13 +212,13 @@
 }
 
 .us-btn--mint {
-  background: var(--us-color-soft-mint);
+  background: linear-gradient(135deg, rgba(248, 237, 153, 0.34) 0%, rgba(174, 235, 210, 0.56) 100%);
   color: var(--us-color-deep-teal);
   border-color: var(--us-border-teal);
 }
 
 .us-btn--mint:hover:not(:disabled) {
-  background: var(--us-color-mint-accent);
+  background: linear-gradient(135deg, rgba(248, 237, 153, 0.5) 0%, rgba(150, 222, 216, 0.72) 100%);
 }
 
 .us-btn--ghost {
@@ -343,11 +343,12 @@
 /* Cards */
 .us-card {
   background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--us-border);
-  border-radius: var(--us-radius-lg);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(150, 222, 216, 0.52);
+  border-radius: 16px;
   box-shadow:
-    0 10px 28px rgba(16, 178, 167, 0.06),
-    0 2px 6px rgba(15, 23, 42, 0.03);
+    0 14px 34px rgba(150, 222, 216, 0.16),
+    0 4px 12px rgba(20, 25, 31, 0.03);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -355,7 +356,10 @@
 }
 
 .us-card--elevated {
-  box-shadow: var(--us-shadow-md);
+  box-shadow:
+    0 20px 46px rgba(150, 222, 216, 0.24),
+    0 8px 20px rgba(248, 237, 153, 0.18),
+    0 2px 8px rgba(20, 25, 31, 0.04);
 }
 
 .us-card--interactive {
@@ -451,9 +455,9 @@
 }
 
 .us-badge--info {
-  background: var(--us-status-info-bg);
-  color: var(--us-status-info-text);
-  border-color: var(--us-status-info-border);
+  background: rgba(134, 205, 238, 0.22);
+  color: #165e82;
+  border-color: rgba(134, 205, 238, 0.65);
 }
 
 .us-badge--neutral {
@@ -479,9 +483,10 @@
 .us-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--us-border);
-  border-radius: var(--us-radius-lg);
-  background: var(--us-color-white);
+  border: 1px solid rgba(150, 222, 216, 0.55);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 28px rgba(150, 222, 216, 0.14);
 }
 
 .us-table {
@@ -497,9 +502,14 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--us-text-secondary);
-  background: var(--us-color-bg);
-  border-bottom: 1px solid var(--us-border);
+  color: #215753;
+  background: linear-gradient(
+    90deg,
+    rgba(248, 237, 153, 0.28) 0%,
+    rgba(254, 254, 254, 0.96) 50%,
+    rgba(174, 235, 210, 0.34) 100%
+  );
+  border-bottom: 1px solid rgba(150, 222, 216, 0.6);
   white-space: nowrap;
 }
 
@@ -515,7 +525,7 @@
 }
 
 .us-table tbody tr:hover {
-  background: var(--us-color-bg);
+  background: rgba(232, 250, 246, 0.68);
 }
 
 /* Tabs */
@@ -575,10 +585,13 @@
   max-width: 540px;
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--us-color-white);
-  border: 1px solid var(--us-border);
-  border-radius: var(--us-radius-xl);
-  box-shadow: var(--us-shadow-lg);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(150, 222, 216, 0.65);
+  border-top: 4px solid #7fd5ca;
+  border-radius: 20px;
+  box-shadow:
+    0 26px 60px rgba(20, 25, 31, 0.18),
+    0 10px 28px rgba(150, 222, 216, 0.25);
   color: var(--us-text-primary);
 }
 
@@ -586,6 +599,7 @@
   position: fixed;
   inset: 0;
   background: rgba(17, 24, 39, 0.42);
+  backdrop-filter: blur(3px);
   display: flex;
   justify-content: flex-end;
   z-index: var(--us-z-drawer);
@@ -596,8 +610,8 @@
   max-width: 440px;
   height: 100vh;
   overflow-y: auto;
-  background: var(--us-color-white);
-  border-left: 1px solid var(--us-border);
+  background: linear-gradient(180deg, rgba(254, 254, 254, 0.98) 0%, rgba(250, 253, 245, 0.98) 100%);
+  border-left: 1px solid rgba(150, 222, 216, 0.65);
   box-shadow: var(--us-shadow-lg);
   color: var(--us-text-primary);
   display: flex;
@@ -667,31 +681,62 @@
 
 .us-state-box {
   padding: var(--us-space-10) var(--us-space-6);
-  border: 1px dashed var(--us-border-strong);
-  border-radius: var(--us-radius-lg);
-  background: var(--us-color-white);
+  border: 1px dashed rgba(150, 222, 216, 0.85);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--us-space-3);
+  box-shadow: 0 12px 30px rgba(150, 222, 216, 0.14);
 }
 
 .us-state-box--error {
   border-style: solid;
   border-color: var(--us-status-danger-border);
-  background: var(--us-status-danger-bg);
+  background: rgba(254, 242, 242, 0.94);
 }
 
 .us-state-box__icon {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--us-radius-full);
-  background: var(--us-color-soft-mint);
-  color: var(--us-color-civic-teal);
+  background: linear-gradient(135deg, #f8ed99 0%, #ebfbe5 50%, #aeead2 100%);
+  color: var(--us-color-deep-teal);
+  border: 1px solid rgba(150, 222, 216, 0.65);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Shared Editorial Subpage Header Banner (Dribbble Yellow-Left -> White -> Aqua-Right) */
+.us-page-banner {
+  background: linear-gradient(
+    120deg,
+    rgba(248, 237, 153, 0.34) 0%,
+    rgba(255, 255, 255, 0.92) 48%,
+    rgba(174, 235, 210, 0.38) 100%
+  );
+  border: 1px solid rgba(150, 222, 216, 0.65);
+  border-radius: 20px;
+  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+  box-shadow:
+    0 16px 38px rgba(150, 222, 216, 0.16),
+    0 6px 18px rgba(248, 237, 153, 0.12);
+}
+
+@media (max-width: 768px) {
+  .us-page-banner {
+    padding: 18px 18px;
+    border-radius: 16px;
+  }
 }
 
 .us-state-box--error .us-state-box__icon {

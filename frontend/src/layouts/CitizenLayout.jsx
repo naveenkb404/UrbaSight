@@ -122,14 +122,7 @@ export function CitizenLayout() {
 
       <div className="us-citizen-shell">
         <aside className="us-citizen-sidebar us-admin-sidebar" aria-label="Citizen workspace navigation">
-          <div
-            style={{
-              padding: '14px',
-              borderRadius: '12px',
-              background: 'var(--us-color-bg)',
-              border: '1px solid var(--us-border)',
-            }}
-          >
+          <div className="us-workspace-profile-card">
             <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--us-text-primary)' }}>
               {user?.full_name || 'Citizen Member'}
             </div>
@@ -156,17 +149,7 @@ export function CitizenLayout() {
 
           {renderNavLinks(undefined)}
 
-          <div
-            style={{
-              marginTop: 'auto',
-              padding: '12px',
-              borderRadius: '10px',
-              background: 'var(--us-color-soft-mint)',
-              border: '1px solid var(--us-color-mint-accent)',
-              fontSize: '0.78rem',
-              color: 'var(--us-color-deep-teal)',
-            }}
-          >
+          <div className="us-workspace-note">
             Your saved projects and locality preferences are persisted securely to your UrbaSight
             account.
           </div>

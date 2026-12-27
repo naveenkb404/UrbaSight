@@ -194,14 +194,10 @@ export function PublicProjectDetailPage() {
 
         {/* Header Summary */}
         <div
+          className="us-page-banner"
           style={{
             marginTop: '20px',
             marginBottom: '28px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: '20px',
-            flexWrap: 'wrap',
           }}
         >
           <div style={{ maxWidth: '760px' }}>

@@ -82,15 +82,7 @@ export function CitizenDashboardPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Welcome Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: '16px',
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="us-page-banner">
         <div style={{ minWidth: 0, maxWidth: '100%' }}>
           <div className="us-section__eyebrow">Citizen Workspace</div>
           <h1 className="us-section__title" style={{ fontSize: 'clamp(1.3rem, 4.5vw, 1.8rem)' }}>

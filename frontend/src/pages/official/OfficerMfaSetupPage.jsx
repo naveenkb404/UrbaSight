@@ -198,7 +198,7 @@ export function OfficerMfaSetupPage() {
 
   return (
     <PageContainer style={{ paddingTop: '44px', paddingBottom: '64px', maxWidth: '620px' }}>
-      <Card elevated>
+      <Card elevated style={{ borderTop: '4px solid #7fd5ca' }}>
         <CardBody style={{ padding: '32px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
             <span className="us-brand__mark" aria-hidden="true">

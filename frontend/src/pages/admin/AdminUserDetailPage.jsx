@@ -113,7 +113,7 @@ export function AdminUserDetailPage() {
         ]}
       />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="us-page-banner">
         <div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
             <Badge variant={detail.role === 'admin' ? 'teal' : 'mint'}>{detail.role}</Badge>

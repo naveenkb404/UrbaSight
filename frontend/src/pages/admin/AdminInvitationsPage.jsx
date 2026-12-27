@@ -82,7 +82,7 @@ export function AdminInvitationsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="us-page-banner">
         <div>
           <div className="us-section__eyebrow">Secure Provisioning</div>
           <h1 className="us-section__title" style={{ fontSize: '1.75rem' }}>

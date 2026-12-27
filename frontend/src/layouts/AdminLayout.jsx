@@ -128,14 +128,7 @@ export function AdminLayout() {
 
       <div className="us-citizen-shell">
         <aside className="us-citizen-sidebar us-admin-sidebar" aria-label="Administrator sidebar">
-          <div
-            style={{
-              padding: '14px',
-              borderRadius: '12px',
-              background: 'var(--us-color-bg)',
-              border: '1px solid var(--us-border)',
-            }}
-          >
+          <div className="us-workspace-profile-card">
             <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--us-text-primary)' }}>
               {user?.full_name || 'System Administrator'}
             </div>
@@ -157,17 +150,7 @@ export function AdminLayout() {
 
           {renderNavLinks(undefined)}
 
-          <div
-            style={{
-              marginTop: 'auto',
-              padding: '12px',
-              borderRadius: '10px',
-              background: 'var(--us-color-soft-mint)',
-              border: '1px solid var(--us-color-mint-accent)',
-              fontSize: '0.76rem',
-              color: 'var(--us-color-deep-teal)',
-            }}
-          >
+          <div className="us-workspace-note">
             All administrative actions are logged to the append-only security audit trail. Sensitive
             operations enforce recent MFA step-up verification.
           </div>

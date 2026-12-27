@@ -11,10 +11,11 @@ export function PublicLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const isLanding = location.pathname === '/';
-  const useOverlayHeader = isLanding && !isScrolled && !authNotice;
+  const isFixedLanding = isLanding && !authNotice;
+  const useHeroOverlay = isFixedLanding && !isScrolled;
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 36);
+    const onScroll = () => setIsScrolled(window.scrollY > 64);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -49,14 +50,21 @@ export function PublicLayout() {
       <a href="#main-content" className="us-skip-link">
         Skip to main content
       </a>
-      <header className={`us-pub-header ${useOverlayHeader ? 'us-pub-header--overlay' : ''}`}>
+      <header
+        className={`us-pub-header ${
+          isFixedLanding
+            ? useHeroOverlay
+              ? 'us-pub-header--overlay'
+              : 'us-pub-header--landing-scrolled'
+            : ''
+        }`.trim()}
+      >
         <div className="us-pub-header__inner">
           <Link to="/" className="us-brand" aria-label="UrbaSight Home">
             <span className="us-brand__mark" aria-hidden="true">
               <ShieldCheck size={19} />
             </span>
             <span>UrbaSight</span>
-            {!useOverlayHeader && <span className="us-brand__tag">Public Portal</span>}
           </Link>
 
           <nav className="us-pub-nav" aria-label="Primary public navigation">
@@ -94,7 +102,7 @@ export function PublicLayout() {
             {isAuthenticated ? (
               <>
                 <Button
-                  variant={useOverlayHeader ? 'secondary' : 'mint'}
+                  variant={useHeroOverlay ? 'secondary' : 'mint'}
                   size="sm"
                   leftIcon={<User size={15} />}
                   onClick={() => navigate(workspacePath)}
@@ -104,7 +112,7 @@ export function PublicLayout() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={useOverlayHeader ? 'us-overlay-ghost-btn' : ''}
+                  className={useHeroOverlay ? 'us-overlay-ghost-btn' : ''}
                   leftIcon={<LogOut size={15} />}
                   onClick={handleLogout}
                 >
@@ -116,14 +124,18 @@ export function PublicLayout() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={useOverlayHeader ? 'us-overlay-ghost-btn' : ''}
+                  className={useHeroOverlay ? 'us-overlay-ghost-btn' : ''}
                   onClick={() => navigate('/login')}
                 >
                   Sign In
                 </Button>
                 <button
                   type="button"
-                  className={useOverlayHeader ? 'us-overlay-outline-btn' : 'us-btn us-btn--primary us-btn--sm'}
+                  className={
+                    useHeroOverlay
+                      ? 'us-overlay-outline-btn'
+                      : 'us-overlay-outline-btn us-overlay-outline-btn--scrolled'
+                  }
                   onClick={() => navigate('/register')}
                 >
                   Get Started

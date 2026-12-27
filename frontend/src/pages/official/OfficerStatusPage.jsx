@@ -147,16 +147,7 @@ export function OfficerStatusPage() {
   return (
     <div style={{ padding: '40px 0 64px' }}>
       <PageContainer style={{ maxWidth: '880px' }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: '16px',
-            flexWrap: 'wrap',
-            marginBottom: '24px',
-          }}
-        >
+        <div className="us-page-banner" style={{ marginBottom: '24px' }}>
           <div>
             <div className="us-section__eyebrow">Officer Verification Tracking</div>
             <h1 className="us-section__title">Application Status</h1>
