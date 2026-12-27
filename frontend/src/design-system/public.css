@@ -270,19 +270,16 @@
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center 45%;
-  transform: scale(1.02);
-  filter: brightness(1.06) saturate(1.08);
+  background-position: center 48%;
+  transform: scale(1.01);
 }
 
 .us-hero-fullbleed__scrim {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 74% 18%, rgba(213, 193, 182, 0.38) 0%, transparent 56%),
-    radial-gradient(circle at 20% 10%, rgba(248, 237, 153, 0.22) 0%, transparent 48%),
-    linear-gradient(96deg, rgba(62, 56, 40, 0.78) 0%, rgba(92, 83, 62, 0.46) 50%, rgba(204, 176, 180, 0.14) 100%),
-    linear-gradient(180deg, rgba(58, 52, 42, 0.34) 0%, rgba(58, 52, 42, 0.06) 48%, rgba(42, 48, 38, 0.42) 100%);
+    linear-gradient(96deg, rgba(16, 26, 34, 0.72) 0%, rgba(22, 34, 42, 0.42) 44%, rgba(22, 34, 42, 0.04) 76%, rgba(22, 34, 42, 0) 100%),
+    linear-gradient(180deg, rgba(16, 26, 34, 0.36) 0%, rgba(16, 26, 34, 0.02) 38%, rgba(16, 26, 34, 0.28) 100%);
 }
 
 .us-hero-fullbleed__content {
