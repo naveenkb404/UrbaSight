@@ -214,14 +214,7 @@ export function GovernmentLayout() {
 
       <div className="us-citizen-shell">
         <aside className="us-citizen-sidebar us-admin-sidebar" aria-label="Government sidebar">
-          <div
-            style={{
-              padding: '14px',
-              borderRadius: '12px',
-              background: 'var(--us-color-bg)',
-              border: '1px solid var(--us-border)',
-            }}
-          >
+          <div className="us-workspace-profile-card">
             <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--us-text-primary)' }}>
               {user?.full_name || 'Government Official'}
             </div>
@@ -243,18 +236,7 @@ export function GovernmentLayout() {
 
           {renderNav(undefined)}
 
-          <div
-            style={{
-              marginTop: 'auto',
-              padding: '12px',
-              borderRadius: '10px',
-              background: 'var(--us-color-soft-mint)',
-              border: '1px solid var(--us-color-mint-accent)',
-              fontSize: '0.75rem',
-              color: 'var(--us-color-deep-teal)',
-              lineHeight: 1.45,
-            }}
-          >
+          <div className="us-workspace-note">
             Intelligence outputs are deterministic decision-support signals for human investigation,
             never automated proof of misconduct.
           </div>

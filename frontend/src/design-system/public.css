@@ -1015,16 +1015,20 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #ffffff;
-  border: 1px solid var(--us-border);
-  border-radius: 14px;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(150, 222, 216, 0.52);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(150, 222, 216, 0.14);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .us-project-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
-  border-color: #cbd5e1;
+  transform: translateY(-3px);
+  box-shadow:
+    0 20px 44px rgba(150, 222, 216, 0.24),
+    0 8px 18px rgba(248, 237, 153, 0.18);
+  border-color: #96ded8;
 }
 
 .us-project-card__top {
@@ -1071,9 +1075,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   padding: 12px;
-  background: var(--us-color-bg);
-  border: 1px solid var(--us-border);
-  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(248, 237, 153, 0.22) 0%,
+    rgba(255, 255, 255, 0.96) 52%,
+    rgba(174, 235, 210, 0.28) 100%
+  );
+  border: 1px solid rgba(150, 222, 216, 0.5);
+  border-radius: 12px;
   margin-top: auto;
 }
 
@@ -1103,7 +1112,7 @@
 .us-progress-bar__fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--us-color-civic-teal);
+  background: linear-gradient(90deg, #4bc4b8 0%, #86cdee 100%);
   transition: width 0.25s ease;
 }
 
@@ -1158,9 +1167,9 @@
 
 /* --- Public Footer --- */
 .us-pub-footer {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(165, 243, 252, 0.85);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(150, 222, 216, 0.6);
   padding: 40px 0;
   margin-top: 48px;
 }
@@ -1181,13 +1190,36 @@
 }
 
 .us-citizen-sidebar {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(10px);
-  border-right: 1px solid rgba(165, 243, 252, 0.85);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  border-right: 1px solid rgba(150, 222, 216, 0.58);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.us-workspace-profile-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(248, 237, 153, 0.34) 0%,
+    rgba(255, 255, 255, 0.94) 52%,
+    rgba(174, 235, 210, 0.38) 100%
+  );
+  border: 1px solid rgba(150, 222, 216, 0.62);
+}
+
+.us-workspace-note {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(150, 222, 216, 0.24) 0%, rgba(235, 251, 229, 0.65) 100%);
+  border: 1px solid rgba(150, 222, 216, 0.6);
+  font-size: 0.76rem;
+  color: #215753;
+  line-height: 1.48;
 }
 
 .us-citizen-main {
@@ -1202,12 +1234,32 @@
   gap: 16px;
 }
 
+.us-stat-grid > .us-card {
+  border-top: 3px solid #7fd5ca;
+}
+
+.us-stat-grid > .us-card:nth-child(2) {
+  border-top-color: #86cdee;
+}
+
+.us-stat-grid > .us-card:nth-child(3) {
+  border-top-color: #e8db6e;
+}
+
+.us-stat-grid > .us-card:nth-child(4) {
+  border-top-color: #53bfb4;
+}
+
 /* --- Filter Toolbar --- */
 .us-filter-bar {
-  background: #ffffff;
-  border: 1px solid var(--us-border);
-  border-radius: 14px;
-  padding: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(150, 222, 216, 0.65);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow:
+    0 18px 42px rgba(150, 222, 216, 0.2),
+    0 6px 18px rgba(248, 237, 153, 0.14);
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
   gap: 12px;
@@ -1220,17 +1272,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
+  padding: 44px 20px;
 }
 
 .us-auth-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
-  max-width: 440px;
-  background: #ffffff;
-  border: 1px solid var(--us-border);
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
-  padding: 32px;
+  max-width: 456px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(150, 222, 216, 0.72);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 56px rgba(150, 222, 216, 0.26),
+    0 10px 26px rgba(248, 237, 153, 0.18),
+    0 4px 12px rgba(20, 25, 31, 0.04);
+  padding: 34px 32px 32px;
+}
+
+.us-auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #f8ed99 0%, #7fd5ca 52%, #86cdee 100%);
 }
 
 /* --- Public Interactive Map Canvas --- */
@@ -1246,16 +1314,17 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   min-height: 360px;
-  border-radius: 16px;
-  border: 1px solid var(--us-border);
+  border-radius: 18px;
+  border: 1px solid rgba(150, 222, 216, 0.65);
   background:
-    radial-gradient(circle at 20% 25%, rgba(13, 148, 136, 0.08), transparent 45%),
-    radial-gradient(circle at 80% 70%, rgba(15, 118, 110, 0.06), transparent 45%),
-    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-    #f8fafc;
+    radial-gradient(circle at 18% 24%, rgba(248, 237, 153, 0.34), transparent 48%),
+    radial-gradient(circle at 82% 74%, rgba(150, 222, 216, 0.32), transparent 50%),
+    linear-gradient(to right, rgba(150, 222, 216, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(150, 222, 216, 0.22) 1px, transparent 1px),
+    #fafdf5;
   background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
   overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 34px rgba(150, 222, 216, 0.16);
 }
 
 .us-map-pin {
@@ -1265,20 +1334,20 @@
   height: 30px;
   border-radius: 999px;
   border: 2px solid #ffffff;
-  background: var(--us-color-civic-teal);
+  background: linear-gradient(135deg, #4bc4b8 0%, #86cdee 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+  box-shadow: 0 6px 16px rgba(79, 178, 224, 0.42);
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .us-map-pin:hover,
 .us-map-pin--selected {
   transform: translate(-50%, -50%) scale(1.18);
-  background: var(--us-color-deep-teal);
+  background: linear-gradient(135deg, #23877f 0%, #3fb8ae 100%);
   z-index: 5;
 }
 

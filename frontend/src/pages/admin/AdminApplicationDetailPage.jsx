@@ -169,7 +169,7 @@ export function AdminApplicationDetailPage() {
         ]}
       />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="us-page-banner">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
             <Badge variant="neutral">{appData.application_reference}</Badge>

@@ -131,7 +131,7 @@ export function PublicMapPage() {
   return (
     <div style={{ padding: '40px 0 64px' }}>
       <PageContainer>
-        <div className="us-section__header" style={{ marginBottom: '24px' }}>
+        <div className="us-page-banner" style={{ marginBottom: '24px' }}>
           <div>
             <div className="us-section__eyebrow">PostGIS Public Transparency Map</div>
             <h1 className="us-section__title">Public Infrastructure Map</h1>

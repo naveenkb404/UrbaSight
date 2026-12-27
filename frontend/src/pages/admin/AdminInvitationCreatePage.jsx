@@ -85,15 +85,17 @@ export function AdminInvitationCreatePage() {
         ]}
       />
 
-      <div>
-        <div className="us-section__eyebrow">Step-Up Protected Provisioning</div>
-        <h1 className="us-section__title" style={{ fontSize: '1.75rem' }}>
-          Invite New Administrator
-        </h1>
-        <p className="us-section__subtitle" style={{ marginTop: '6px' }}>
-          Issue a cryptographically random, recipient-bound, single-use administrator invitation.
-          The invitee must complete mandatory TOTP MFA enrollment upon acceptance.
-        </p>
+      <div className="us-page-banner">
+        <div>
+          <div className="us-section__eyebrow">Step-Up Protected Provisioning</div>
+          <h1 className="us-section__title" style={{ fontSize: '1.75rem' }}>
+            Invite New Administrator
+          </h1>
+          <p className="us-section__subtitle" style={{ marginTop: '6px' }}>
+            Issue a cryptographically random, recipient-bound, single-use administrator invitation.
+            The invitee must complete mandatory TOTP MFA enrollment upon acceptance.
+          </p>
+        </div>
       </div>
 
       {createdResult ? (
